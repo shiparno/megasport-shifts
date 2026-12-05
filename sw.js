@@ -1,5 +1,5 @@
 // Mega Sport shifts – network first, so a new schedule shows as soon as it is online; cached copy when offline.
-const CACHE = 'megasport-v5';
+const CACHE = 'megasport-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
