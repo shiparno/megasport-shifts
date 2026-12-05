@@ -170,6 +170,11 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
   <details class="box" id="adminBox">
     <summary>עדכון השיבוץ (למנהל/ת)</summary>
     <div class="inner">
+      <details class="edbox" id="edBox">
+        <summary>עריכה ישירה באפליקציה (בלי אקסל)</summary>
+        <div id="ed"></div>
+      </details>
+      <p class="small eor">או עדכון מקובץ אקסל:</p>
       <ol>
         <li>ממלאים את קובץ האקסל "סידור עבודה שבועי" (לשונית <b>שיבוץ שבועי</b>; קליטה וגריעה בלשונית <b>עובדים</b>).</li>
         <li>גוררים את הקובץ לכאן או לוחצים לבחירה.</li>
@@ -215,6 +220,36 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
 #ghTok{flex:1 1 220px;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);direction:ltr}
 .updbar{position:fixed;inset-inline:12px;top:max(12px,env(safe-area-inset-top));z-index:9;background:var(--grad);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(12,43,104,.3);font-weight:500}
 .updbar button{min-height:40px;border:0;border-radius:10px;padding:6px 16px;background:#fff;color:#0c2b68;font:inherit;font-weight:700;cursor:pointer}
+.edbox{border:2px solid var(--or);border-radius:14px;margin-bottom:16px;background:var(--orsoft)}
+.edbox>summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;min-height:48px;color:light-dark(#0e7a72,#5fd8cc)}
+#ed{padding:0 14px 16px}
+.eor{margin:6px 0 10px}
+.eweek{display:flex;flex-wrap:wrap;gap:10px}
+.eweek label{display:grid;gap:4px;font-size:13px;color:var(--mute);flex:1 1 150px}
+#ed input,#ed select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 10px;width:100%}
+.edays{display:flex!important;margin-top:12px}
+.eday{margin:6px 0 8px;font-size:20px}
+.es{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.es h4{margin:0 0 8px;font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.es h4 .t{color:light-dark(#0e7a72,#5fd8cc);direction:ltr}
+.es h4 .cnt{margin-inline-start:auto;font-size:13px;color:var(--mute)}
+.es.closed{text-align:center;color:var(--mute);font-weight:700}
+.elbl{font-size:12px;font-weight:700;color:var(--mute);margin:8px 0 4px}
+.er{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 44px;gap:6px;align-items:end;margin-bottom:6px}
+.et{display:grid;gap:2px;font-size:11px;color:var(--mute)}
+.et input{padding:4px 6px!important;direction:ltr}
+.ex{min-width:44px;min-height:44px;border:0;border-radius:10px;background:light-dark(#f6dede,#4a2222);color:var(--warn);font-size:16px;cursor:pointer}
+.eadd{margin-top:4px}
+.ewarn li{color:var(--warn)}.ewarn li.ok{color:var(--grn)}
+.estaff{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.estaff summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.slist{list-style:none;margin:0;padding:0}
+.slist li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.slist li span{flex:1;font-weight:500}
+.elead{display:flex;align-items:center;gap:6px;font-size:14px}
+.elead input{width:22px!important;min-height:22px!important;height:22px}
+#edName{flex:1 1 180px}
+@media(max-width:430px){.er{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"n n x" "t e x"}.er .en{grid-area:n}.er .et:nth-of-type(1){grid-area:t}.er .et:nth-of-type(2){grid-area:e}.er .ex,.er .exs{grid-area:x}}
 .days{display:none;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:none}
 .dbtn{flex:none;scroll-snap-align:start;min-width:62px;min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-content:center;font-weight:700;line-height:1.15;cursor:pointer}
 .dbtn small{font-weight:400;font-size:12px;color:var(--mute)}
@@ -256,7 +291,7 @@ nav.tabs button[aria-current=true]::before{content:"";position:absolute;width:36
   <button type="button" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>עדכון</button>
 </nav>
 </main>
-<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"נועה","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""},{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"ניר","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""},{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"10:00","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""},{"n":"נועה","t":"","x":"18:00"}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"ניר","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"sample":false,"updated":"05/12/2026 13:09"}</script>
+<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"נועה","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""},{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"ניר","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""},{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"10:00","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"ספיר","t":"","x":""},{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""},{"n":"נועה","t":"","x":"18:00"}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"ניר","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"updated":"","sample":true}</script>
 <script id="app">
 {
 document.documentElement.classList.add('js');
@@ -522,6 +557,7 @@ async function sendPDF(mode, btn){
 window.__pdfTest = async mode => { const c = await sheetCanvas(mode, view, me || allNames(view)[0]); const b = pdfFromCanvas(c); const buf = new Uint8Array(await b.arrayBuffer()); let s = ''; for (const v of buf) s += String.fromCharCode(v); return btoa(s); };
 
 /* ---------- manager: read the Excel ---------- */
+
 let xlsxReady = null;
 function loadXLSX(){
   if (window.XLSX) return Promise.resolve();
@@ -598,7 +634,7 @@ function parse(buf){
   }));
   if (dayDate(week,0).getDay() !== 0) warns.push('תאריך תחילת השבוע אינו יום ראשון.');
   const now = new Date();
-  return { data:{ week, season, days, staff, sample:false,
+  return { data:{ week, season, days, staff, leads, sample:false,
     updated:`${fmt(now)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}` }, warns };
 }
 function warnsNote(){ const li = document.createElement('li'); li.textContent = 'לצפייה בתצוגה המקדימה עברו ללשונית "השבוע", וחזרו לכאן כדי לפרסם.'; $('msgs').appendChild(li); }
@@ -610,7 +646,7 @@ async function handle(file){
   try {
     await loadXLSX();
     const {data, warns} = parse(await file.arrayBuffer());
-    pending = data; view = data;
+    pending = data; view = data; draft = null; if ($('edBox').open) openEditor();
     const total = data.days.reduce((a,x,i) => a + x.m.w.length + (x.m.lead.n?1:0) + (i<5 ? x.e.w.length + (x.e.lead.n?1:0) : 0), 0);
     showMsgs([['', `נקראו ${total} שיבוצים לשבוע ${fmt(dayDate(data.week,0))}, שעון ${data.season}.`], ...warns.map(w => ['w','⚠ ' + w])]);
     $('previewBanner').hidden = false;
@@ -626,7 +662,7 @@ drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add(
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handle(e.dataTransfer.files[0]); });
 $('cancel').addEventListener('click', () => {
-  pending = null; view = live; $('pubRow').hidden = true; $('previewBanner').hidden = true; showMsgs([]); $('file').value=''; render();
+  pending = null; view = live; draft = null; if ($('edBox').open) openEditor(); $('pubRow').hidden = true; $('previewBanner').hidden = true; showMsgs([]); $('file').value=''; render();
 });
 
 /* ---------- publish to everyone ---------- */
@@ -741,6 +777,162 @@ document.addEventListener('keydown', e => {
   sel = Math.max(0, Math.min(5, sel + (e.key === 'ArrowLeft' ? 1 : -1))); render();
   const b = document.querySelector('.dbtn[aria-pressed=true]'); if (b) { b.focus(); b.scrollIntoView({inline:'nearest', block:'nearest'}); }
 });
+/* ---------- in-app editor (manager) – edits a draft that goes through the same preview + publish flow ---------- */
+let draft = null, edDay = 0, newWeekArmed = false, staffOpen = false;
+const clone = o => JSON.parse(JSON.stringify(o));
+const blankShift = () => ({lead: {n: '', t: '', x: ''}, w: []});
+const leadsOf = d => (d.leads && d.leads.length ? d.leads : d.staff || []);
+const isoOf = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+function stamp(){ const n = new Date(); return `${fmt(n)}/${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())}`; }
+
+function checkDraft(d){
+  const w = [], act = new Set(d.staff || []), can = new Set(leadsOf(d));
+  d.days.forEach((x, i) => shiftsOf(d, i).forEach(k => {
+    const s = x[k], tag = `${DAYS[i]} ${SH[k]}`;
+    const ppl = [s.lead, ...s.w].filter(p => p.n);
+    const names = ppl.map(p => p.n);
+    names.forEach((n, j) => { if (names.indexOf(n) !== j) w.push(`${tag}: ${n} מופיע/ה פעמיים`); });
+    if (!s.lead.n && s.w.length) w.push(`${tag}: לא נקבע/ה אחראי/ת משמרת`);
+    if (s.lead.n && !can.has(s.lead.n)) w.push(`${tag}: ${s.lead.n} לא מסומן/ת כמי שיכול/ה להיות אחראי/ת`);
+    ppl.forEach(p => {
+      if (act.size && !act.has(p.n)) w.push(`${tag}: ${p.n} לא ברשימת העובדים`);
+      const st = p.t || startOf(k), en = p.x || endOf(k, i, d.season);
+      if (p.t && (p.t < startOf(k) || p.t >= endOf(k, i, d.season))) w.push(`${tag}: שעת ההתחלה של ${p.n} מחוץ למשמרת`);
+      if (p.x && (p.x <= startOf(k) || p.x > endOf(k, i, d.season))) w.push(`${tag}: שעת הסיום של ${p.n} מחוץ למשמרת`);
+      if (en <= st) w.push(`${tag}: אצל ${p.n} הסיום לא אחרי ההתחלה`);
+    });
+  }));
+  if (dayDate(d.week, 0).getDay() !== 0) w.push('תאריך תחילת השבוע אינו יום ראשון.');
+  return w;
+}
+
+function cleaned(d){
+  const c = clone(d);
+  c.days.forEach(x => ['m', 'e'].forEach(k => { x[k].w = x[k].w.filter(p => p.n); }));
+  return c;
+}
+function touch(rerenderEditor){
+  draft.updated = stamp(); draft.sample = false;
+  pending = cleaned(draft); view = pending;
+  $('pubRow').hidden = false;
+  $('previewBanner').hidden = false;
+  $('previewBanner').textContent = 'יש שינויים שעוד לא פורסמו לעובדים.';
+  render();
+  if (rerenderEditor) renderEditor(); else renderEdWarn();
+}
+function renderEdWarn(){
+  const w = checkDraft(cleaned(draft));
+  $('edWarn').innerHTML = w.length ? w.map(t => `<li>⚠ ${esc(t)}</li>`).join('') : '<li class="ok">✓ אין בעיות בסידור</li>';
+}
+function opts(list, cur, empty){
+  const all = cur && !list.includes(cur) ? [...list, cur] : list;
+  return `<option value="">${empty}</option>` + all.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+function personRow(p, k, i, role, j){
+  const list = role === 'lead' ? leadsOf(draft) : (draft.staff || []);
+  return `<div class="er" data-k="${k}" data-r="${role}" data-j="${j}">
+    <select class="en" aria-label="${role === 'lead' ? 'אחראי/ת משמרת' : 'עובד/ת'}">${opts(list, p.n, role === 'lead' ? 'בחירת אחראי/ת' : 'בחירת עובד/ת')}</select>
+    <label class="et"><span>התחלה</span><input type="time" step="900" value="${esc(p.t)}" placeholder="${startOf(k)}" data-f="t"></label>
+    <label class="et"><span>סיום</span><input type="time" step="900" value="${esc(p.x)}" placeholder="${endOf(k, i, draft.season)}" data-f="x"></label>
+    ${role === 'w' ? '<button type="button" class="ex" aria-label="הסרה">✕</button>' : '<span class="exs"></span>'}
+  </div>`;
+}
+function renderEditor(){
+  if (!draft) return;
+  const d = draft, i = edDay;
+  const daysBar = d.days.map((x, j) => {
+    const cnt = shiftsOf(d, j).reduce((a, k) => a + x[k].w.length + (x[k].lead.n ? 1 : 0), 0);
+    return `<button type="button" class="dbtn" data-ed="${j}" aria-pressed="${j === i}">${DAYS[j]}<small>${fmt(dayDate(d.week, j))} · ${cnt}</small></button>`;
+  }).join('');
+  const shifts = shiftsOf(d, i).map(k => {
+    const s = d.days[i][k];
+    return `<section class="es"><h4>${SH[k]} <span class="t">${range(k, i, d.season)}</span><span class="cnt">${s.w.length}/5</span></h4>
+      <div class="elbl">אחראי/ת משמרת</div>${personRow(s.lead, k, i, 'lead', 0)}
+      <div class="elbl">עובדים</div>${s.w.map((p, j) => personRow(p, k, i, 'w', j)).join('') || '<p class="small">עוד לא שובצו עובדים.</p>'}
+      ${s.w.length < 5 ? `<button type="button" class="btn ghost eadd" data-k="${k}">+ הוספת עובד/ת</button>` : '<p class="small">המשמרת מלאה (5 עובדים).</p>'}
+    </section>`;
+  }).join('') + (i === 5 ? '<section class="es closed">ערב – סגור</section>' : '');
+  const staff = (d.staff || []).map(n => `<li><span>${esc(n)}</span>
+      <label class="elead"><input type="checkbox" data-lead="${esc(n)}"${(d.leads || []).includes(n) ? ' checked' : ''}> אחראי/ת</label>
+      <button type="button" class="ex" data-del="${esc(n)}" aria-label="הסרת ${esc(n)}">✕</button></li>`).join('');
+  $('ed').innerHTML = `
+    <div class="eweek">
+      <label>תחילת שבוע (ראשון)<input type="date" id="edWeek" value="${d.week}"></label>
+      <label>שעון<select id="edSeason"><option${d.season === 'חורף' ? ' selected' : ''}>חורף</option><option${d.season === 'קיץ' ? ' selected' : ''}>קיץ</option></select></label>
+    </div>
+    <div class="days edays" role="group" aria-label="בחירת יום לעריכה">${daysBar}</div>
+    <h3 class="eday">${DAYS[i]} ${fmt(dayDate(d.week, i))}</h3>
+    ${shifts}
+    <p class="small">שעות ריקות = כל המשמרת. ממלאים רק כשמישהו מתחיל מאוחר או מסיים מוקדם.</p>
+    <ul class="msgs ewarn" id="edWarn"></ul>
+    <div class="row"><button type="button" class="btn or" id="edPub">פרסום לכולם</button>
+      <button type="button" class="btn ghost" id="edNew">${newWeekArmed ? 'לחצו שוב לאישור – הסידור יימחק' : 'שבוע חדש (ריק)'}</button></div>
+    <details class="estaff"${staffOpen ? ' open' : ''}><summary>עובדים (${(d.staff || []).length})</summary>
+      <ul class="slist">${staff}</ul>
+      <div class="row"><input id="edName" type="text" placeholder="שם עובד/ת חדש/ה" aria-label="שם עובד/ת חדש/ה"><button type="button" class="btn" id="edAdd">הוספה</button></div>
+      <p class="small">הסרת עובד/ת מוציאה אותו/ה מהרשימות; שיבוצים קיימים שלו/ה יסומנו באזהרה.</p>
+    </details>`;
+  renderEdWarn();
+}
+function openEditor(){
+  if (!draft) {
+    draft = clone(pending || live);
+    if (!draft.leads) draft.leads = clone(draft.staff || []);
+    draft.days.forEach((x, i) => { ['m', 'e'].forEach(k => { x[k] = x[k] || blankShift(); x[k].lead = x[k].lead || {n: '', t: '', x: ''}; x[k].w = x[k].w || []; }); });
+    const ti = todayIdx(draft.week); edDay = ti >= 0 ? ti : 0;
+  }
+  renderEditor();
+}
+$('edBox').addEventListener('toggle', () => { if ($('edBox').open) openEditor(); });
+$('ed').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('estaff')) staffOpen = e.target.open; }, true);
+
+$('ed').addEventListener('click', e => {
+  const t = e.target;
+  const day = t.closest('[data-ed]');
+  if (day) { edDay = +day.dataset.ed; newWeekArmed = false; renderEditor(); return; }
+  if (t.closest('.eadd')) { const k = t.closest('.eadd').dataset.k; draft.days[edDay][k].w.push({n: '', t: '', x: ''}); touch(true); return; }
+  const row = t.closest('.er');
+  if (row && t.closest('.ex')) { draft.days[edDay][row.dataset.k].w.splice(+row.dataset.j, 1); touch(true); return; }
+  const del = t.closest('[data-del]');
+  if (del) { const n = del.dataset.del; draft.staff = draft.staff.filter(s => s !== n); draft.leads = draft.leads.filter(s => s !== n); touch(true); return; }
+  if (t.id === 'edAdd') {
+    const n = $('edName').value.trim();
+    if (!n) return;
+    if (!draft.staff.includes(n)) { draft.staff.push(n); draft.leads.push(n); }
+    touch(true); return;
+  }
+  if (t.id === 'edPub') { $('pub').click(); $('msgs').scrollIntoView({block: 'center'}); return; }
+  if (t.id === 'edNew') {
+    if (!newWeekArmed) { newWeekArmed = true; t.textContent = 'לחצו שוב לאישור – הסידור יימחק'; return; }
+    newWeekArmed = false;
+    draft.week = isoOf(dayDate(draft.week, 7));
+    draft.days = draft.days.map(() => ({m: blankShift(), e: blankShift()}));
+    edDay = 0; touch(true); return;
+  }
+});
+$('ed').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'edWeek') {
+    if (!t.value) return;
+    const [y, m, dd] = t.value.split('-').map(Number); const dt = new Date(y, m - 1, dd);
+    dt.setDate(dt.getDate() - dt.getDay());            // snap to Sunday
+    draft.week = isoOf(dt); touch(true); return;
+  }
+  if (t.id === 'edSeason') { draft.season = t.value; touch(true); return; }
+  if (t.dataset.lead !== undefined) {
+    const n = t.dataset.lead;
+    draft.leads = t.checked ? [...new Set([...draft.leads, n])] : draft.leads.filter(s => s !== n);
+    touch(true); return;
+  }
+  const row = t.closest('.er');
+  if (!row) return;
+  const s = draft.days[edDay][row.dataset.k];
+  const p = row.dataset.r === 'lead' ? s.lead : s.w[+row.dataset.j];
+  if (t.classList.contains('en')) p.n = t.value;
+  else if (t.dataset.f) p[t.dataset.f] = t.value;
+  touch(false);
+});
+
 render();
 }
 </script>
