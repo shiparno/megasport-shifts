@@ -85,7 +85,9 @@ header.top{background:transparent;color:var(--ink)}
 
 <style>
 .board{padding-block:24px}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
+.pdfw{margin-inline-start:auto}
+@media(max-width:600px){.board .head{justify-content:flex-start}.pdfw{width:100%;justify-content:center;margin:0 0 12px}}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(min-width:1180px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -119,7 +121,7 @@ header.top{background:transparent;color:var(--ink)}
 </style>
 <section class="wrap board">
   <div class="banner" id="previewBanner" hidden=""></div>
-  <div class="head"><h2>השבוע</h2><span class="small" id="upd"></span></div>
+  <div class="head"><h2>השבוע</h2><span class="small" id="upd"></span><button class="btn ghost pdfw" type="button" id="pdfWeek">PDF של כל השבוע</button></div>
   <p class="next" id="next" hidden=""></p>
   <div class="days" id="days" role="group" aria-label="בחירת יום"></div>
   <div class="grid" id="grid"><article class="day sel">
@@ -333,8 +335,7 @@ function renderMine(){
   box.hidden = false;
   box.innerHTML = `<h2>המשמרות של ${esc(me)} השבוע · ${list.length}</h2>
     ${list.length ? `<ol>${list.map(s => `<li><span class="t">${s.t}</span><span><b>${DAYS[s.i]}</b> ${fmt(dayDate(view.week,s.i))} · ${SH[s.k]}${s.lead?' <span class="tag">אחראי/ת משמרת</span>':''}</span></li>`).join('')}</ol>` : '<p>אין לך משמרות השבוע.</p>'}
-    <div class="acts"><button class="btn" type="button" id="copy">העתקה</button>
-    <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(mineText(view, me))}">שליחה בוואטסאפ</a></div>`;
+    <div class="acts"><button class="btn" type="button" id="pdfMine">שליחת PDF של המשמרות שלי</button></div>`;
 }
 
 document.addEventListener('click', async e => {
@@ -353,12 +354,151 @@ document.addEventListener('click', async e => {
     try { localStorage.setItem('ms-me', me); } catch (err) {}
     render(); return;
   }
+  const pb = e.target.closest('#pdfMine, #pdfWeek');
+  if (pb) { sendPDF(pb.id === 'pdfMine' ? 'me' : 'week', pb); return; }
   if (e.target.id === 'copy') {
     try { await navigator.clipboard.writeText(mineText(view, me)); e.target.textContent = 'הועתק ✓'; }
     catch (err) { e.target.textContent = 'לא ניתן להעתיק'; }
     setTimeout(() => { const b = $('copy'); if (b) b.textContent = 'העתקה'; }, 1800);
   }
 });
+
+/* ---------- designed PDF sheet (A4), drawn on canvas, no libraries ---------- */
+const PDF_W = 794, PDF_H = 1123, PDF_S = 1.6, PF = 'Rubik, Arial, sans-serif';
+const extraTxt = (p, k, i, season) => (p.t && p.t !== startOf(k) ? ` מ־${p.t}` : '') + (p.x && p.x !== endOf(k, i, season) ? ` עד ${p.x}` : '');
+
+async function sheetCanvas(mode, d, who){
+  try { await document.fonts.load('700 20px Rubik'); await document.fonts.load('400 16px Rubik'); await document.fonts.ready; } catch (e) {}
+  const W = PDF_W, H = PDF_H;
+  const c = document.createElement('canvas'); c.width = Math.round(W * PDF_S); c.height = Math.round(H * PDF_S);
+  const x = c.getContext('2d'); x.scale(PDF_S, PDF_S);
+  const T = (s, px, py, o = {}) => {
+    x.font = `${o.w || 400} ${o.s || 16}px ${PF}`; x.fillStyle = o.c || '#0c2b68';
+    x.direction = o.ltr ? 'ltr' : 'rtl'; x.textAlign = o.a || 'right'; x.textBaseline = 'alphabetic';
+    x.fillText(s, px, py); return x.measureText(s).width;
+  };
+  const M = (s, o = {}) => { x.font = `${o.w || 400} ${o.s || 16}px ${PF}`; return x.measureText(s).width; };
+  const rr = (rx, ry, rw, rh, r, fill, stroke) => {
+    x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, r); x.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+    x.arcTo(rx, ry + rh, rx, ry, r); x.arcTo(rx, ry, rx + rw, ry, r); x.closePath();
+    if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); }
+  };
+  const grad = (gx, gy, gw, gh, a, b) => { const g = x.createLinearGradient(gx + gw, gy, gx, gy + gh); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  const pill = (txt, right, baseY, bg) => { const w = M(txt, {w: 700, s: 12}) + 16; rr(right - w, baseY - 15, w, 21, 6, bg); T(txt, right - 8, baseY, {w: 700, s: 12, c: '#fff'}); return w; };
+  const wrap = (items, maxW, o) => {
+    const lines = []; let cur = '';
+    for (const it of items) { const t = cur ? cur + '   ·   ' + it : it; if (M(t, o) <= maxW || !cur) cur = t; else { lines.push(cur); cur = it; } }
+    if (cur) lines.push(cur); return lines;
+  };
+
+  // page + header
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#eef6f5'; x.fillRect(0, 0, W, 136);
+  const logo = document.querySelector('.brand img');
+  let lw = 0;
+  if (logo && logo.complete && logo.naturalWidth) { lw = 100; x.drawImage(logo, W - 36 - lw, 18, lw, lw * logo.naturalHeight / logo.naturalWidth); }
+  const tx = W - 36 - lw - 18;
+  T('סידור משמרת שבועי - מגה ספורט', tx, 64, {w: 700, s: 26});
+  const last = dayDate(d.week, 5);
+  T(`שבוע ${fmt(dayDate(d.week, 0))} עד ${fmt(last)}/${last.getFullYear()}   ·   שעון ${d.season}   ·   שישי עד ${d.season === 'קיץ' ? '15:00' : '14:00'}`, tx, 96, {w: 500, s: 15, c: '#0e7a72'});
+
+  if (mode === 'me') {
+    const list = myShifts(d, who);
+    T(`המשמרות של ${who}`, W - 40, 192, {w: 700, s: 28});
+    T(`${list.length} משמרות השבוע`, 40, 190, {a: 'left', s: 15, c: '#566a80', w: 500});
+    let y = 214;
+    if (!list.length) { rr(40, y, W - 80, 70, 14, '#f3f8f8'); T('אין משמרות השבוע', W / 2, y + 44, {a: 'center', s: 18, c: '#566a80'}); }
+    list.forEach((s, j) => {
+      const h = 68;
+      rr(40, y, W - 80, h, 14, j % 2 ? '#f6fafa' : '#eaf5f2');
+      rr(W - 46, y + 10, 6, h - 20, 3, s.lead ? '#1f7f4e' : '#12968c');
+      T(DAYS[s.i], W - 64, y + 31, {w: 700, s: 21});
+      T(fmt(dayDate(d.week, s.i)), W - 64, y + 54, {s: 14, c: '#566a80', w: 500});
+      T(SH[s.k], W - 190, y + 42, {w: 700, s: 18, c: '#1f7f4e'});
+      if (s.lead) pill('אחראי/ת משמרת', W - 260, y + 41, '#1f7f4e');
+      T(s.t, 64, y + 44, {ltr: true, a: 'left', w: 700, s: 26, c: '#0e7a72'});
+      y += h + 10;
+    });
+  } else {
+    const top = 156, bh = (H - top - 56) / 6, dayW = 104, gap = 12;
+    const colW = (W - 80 - dayW - gap * 3) / 2;
+    d.days.forEach((dd, i) => {
+      const y = top + i * bh, h = bh - 10;
+      rr(40, y, W - 80, h, 14, '#f6fafa', '#d3e5e4');
+      rr(W - 40 - dayW, y, dayW, h, 14, grad(W - 40 - dayW, y, dayW, h, '#0c2b68', '#1a6f86'));
+      T(DAYS[i], W - 40 - dayW / 2, y + h / 2 + 2, {a: 'center', w: 700, s: 21, c: '#fff'});
+      T(fmt(dayDate(d.week, i)), W - 40 - dayW / 2, y + h / 2 + 26, {a: 'center', w: 500, s: 14, c: '#9fe6dc'});
+      ['m', 'e'].forEach((k, ci) => {
+        const right = W - 40 - dayW - gap - ci * (colW + gap), left = right - colW;
+        if (i === 5 && k === 'e') {
+          rr(left, y + 10, colW, h - 20, 10, '#e4e9ee');
+          T('ערב – סגור', left + colW / 2, y + h / 2 + 6, {a: 'center', w: 700, s: 17, c: '#7a8796'});
+          return;
+        }
+        const s = dd[k];
+        T(SH[k], right, y + 30, {w: 700, s: 17, c: '#1f7f4e'});
+        T(range(k, i, d.season), left, y + 30, {ltr: true, a: 'left', w: 700, s: 16, c: '#0e7a72'});
+        x.fillStyle = '#d3e5e4'; x.fillRect(left, y + 40, colW, 1);
+        const pw = pill('אחראי/ת', right, y + 64, '#1f7f4e');
+        T(s.lead.n ? s.lead.n + extraTxt(s.lead, k, i, d.season) : 'טרם נקבע', right - pw - 8, y + 64, {w: 700, s: 16, c: s.lead.n ? '#0c2b68' : '#8a97a6'});
+        const items = s.w.map(p => p.n + extraTxt(p, k, i, d.season));
+        const lines = items.length ? wrap(items, colW, {s: 15}) : ['טרם שובצו עובדים'];
+        lines.slice(0, 3).forEach((ln, li) => T(ln, right, y + 90 + li * 21, {s: 15, c: items.length ? '#0c2b68' : '#8a97a6', w: 500}));
+      });
+    });
+  }
+  // footer
+  x.fillStyle = '#d3e5e4'; x.fillRect(40, H - 44, W - 80, 1);
+  T('מגה ספורט · סידור משמרת שבועי', W - 40, H - 20, {s: 12, c: '#566a80'});
+  if (d.updated) T('עודכן: ' + d.updated, 40, H - 20, {a: 'left', s: 12, c: '#566a80'});
+  return c;
+}
+
+function pdfFromCanvas(c){
+  const b64 = c.toDataURL('image/jpeg', 0.9).split(',')[1];
+  const bin = atob(b64); const jpg = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+  const enc = s => new TextEncoder().encode(s);
+  const parts = [], offs = []; let len = 0;
+  const push = u => { parts.push(u); len += u.length; };
+  const obj = (n, chunks) => { offs[n] = len; push(enc(`${n} 0 obj\n`)); chunks.forEach(push); push(enc('\nendobj\n')); };
+  push(new Uint8Array([0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x34,0x0A,0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  obj(1, [enc('<< /Type /Catalog /Pages 2 0 R >>')]);
+  obj(2, [enc('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')]);
+  obj(3, [enc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>')]);
+  obj(4, [enc(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`), jpg, enc('\nendstream')]);
+  const cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+  obj(5, [enc(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)]);
+  const xref = len;
+  let t = 'xref\n0 6\n0000000000 65535 f \n';
+  for (let n = 1; n <= 5; n++) t += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+  t += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  push(enc(t));
+  return new Blob(parts, {type: 'application/pdf'});
+}
+
+async function sendPDF(mode, btn){
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'מכין PDF…';
+  const done = msg => { btn.textContent = msg || label; btn.disabled = false; if (msg) setTimeout(() => { btn.textContent = label; }, 2600); };
+  try {
+    const c = await sheetCanvas(mode, view, me);
+    const blob = pdfFromCanvas(c);
+    const name = `MegaSport-${mode === 'me' ? 'shifts' : 'week'}-${view.week}.pdf`;
+    let file = null;
+    try { file = new File([blob], name, {type: 'application/pdf'}); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], title: 'סידור משמרות – מגה ספורט'}); done(); return; }
+      catch (e) { if (e && e.name === 'AbortError') { done(); return; } }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    done('ה-PDF ירד למכשיר ✓');
+  } catch (e) { done('לא ניתן ליצור PDF כאן'); }
+}
+window.__pdfTest = async mode => { const c = await sheetCanvas(mode, view, me || allNames(view)[0]); const b = pdfFromCanvas(c); const buf = new Uint8Array(await b.arrayBuffer()); let s = ''; for (const v of buf) s += String.fromCharCode(v); return btoa(s); };
 
 /* ---------- manager: read the Excel ---------- */
 let xlsxReady = null;
