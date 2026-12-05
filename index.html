@@ -173,8 +173,7 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
       <ol>
         <li>ממלאים את קובץ האקסל "סידור עבודה שבועי" (לשונית <b>שיבוץ שבועי</b>; קליטה וגריעה בלשונית <b>עובדים</b>).</li>
         <li>גוררים את הקובץ לכאן או לוחצים לבחירה.</li>
-        <li>בודקים את התצוגה המקדימה ולוחצים "הורדת index.html מעודכן".</li>
-        <li>ב-GitHub מעלים את הקובץ לפרויקט (Add file ← Upload files ← Commit changes). תוך כדקה הסידור החדש מופיע לכולם באותה כתובת.</li>
+        <li>בודקים את התצוגה המקדימה ולוחצים "פרסום לכולם". תוך דקה–שתיים כל העובדים רואים את הסידור החדש.</li>
       </ol>
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".xlsx,.xls">
@@ -182,9 +181,25 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
       </label>
       <ul class="msgs" id="msgs"></ul>
       <div class="row" id="pubRow" hidden="">
-        <button class="btn or" id="pub" type="button">הורדת index.html מעודכן</button>
+        <button class="btn or" id="pub" type="button">פרסום לכולם</button>
+        <button class="btn ghost" id="dl" type="button">הורדת הקובץ במקום</button>
         <button class="btn ghost" id="cancel" type="button">ביטול</button>
       </div>
+      <details class="tokbox" id="tokBox">
+        <summary>הגדרת פרסום במכשיר הזה (פעם אחת)</summary>
+        <p class="small" id="ghState"></p>
+        <ol class="small">
+          <li>ב-GitHub: תמונת הפרופיל ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.</li>
+          <li>שם: "מגה ספורט". Repository access: Only select repositories ← megasport-shifts.</li>
+          <li>Permissions ← Repository permissions ← Contents: Read and write. לוחצים Generate token ומעתיקים.</li>
+          <li>מדביקים כאן ולוחצים "שמירה". המפתח נשמר רק בדפדפן של המכשיר הזה.</li>
+        </ol>
+        <div class="row">
+          <input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="מפתח פרסום של GitHub">
+          <button class="btn" id="ghSave" type="button">שמירה</button>
+          <button class="btn ghost" id="ghClear" type="button" hidden="">מחיקת המפתח מהמכשיר</button>
+        </div>
+      </details>
     </div>
   </details>
 </section>
@@ -194,6 +209,12 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
 .next[hidden]{display:none}
 .next b{color:light-dark(#0e7a72,#5fd8cc);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .row[hidden]{display:none}
+.tokbox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.tokbox summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tokbox ol{padding-inline-start:20px}
+#ghTok{flex:1 1 220px;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);direction:ltr}
+.updbar{position:fixed;inset-inline:12px;top:max(12px,env(safe-area-inset-top));z-index:9;background:var(--grad);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(12,43,104,.3);font-weight:500}
+.updbar button{min-height:40px;border:0;border-radius:10px;padding:6px 16px;background:#fff;color:#0c2b68;font:inherit;font-weight:700;cursor:pointer}
 .days{display:none;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:none}
 .dbtn{flex:none;scroll-snap-align:start;min-width:62px;min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-content:center;font-weight:700;line-height:1.15;cursor:pointer}
 .dbtn small{font-weight:400;font-size:12px;color:var(--mute)}
@@ -580,7 +601,7 @@ function parse(buf){
   return { data:{ week, season, days, staff, sample:false,
     updated:`${fmt(now)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}` }, warns };
 }
-function warnsNote(){ const li = document.createElement('li'); li.textContent = 'לצפייה בתצוגה המקדימה עברו ללשונית "השבוע", וחזרו לכאן כדי להוריד את הקובץ.'; $('msgs').appendChild(li); }
+function warnsNote(){ const li = document.createElement('li'); li.textContent = 'לצפייה בתצוגה המקדימה עברו ללשונית "השבוע", וחזרו לכאן כדי לפרסם.'; $('msgs').appendChild(li); }
 function showMsgs(items){ $('msgs').innerHTML = items.map(([c,t]) => `<li class="${c}">${esc(t)}</li>`).join(''); }
 
 async function handle(file){
@@ -616,15 +637,99 @@ function buildDoc(d){
     '\n<style id="st">' + STYLE0 + '</style>\n</head>\n<body>\n' + SHELL.replace('<div class="wk" id="wk"></div>', '<div class="wk" id="wk">' + wkHTML(d) + '</div>').replace('<div class="grid" id="grid"></div>', '<div class="grid" id="grid">' + gridHTML(d, -1, 'all', '') + '</div>') +
     '\n<script type="application/json" id="data">' + json + '<\/script>\n<script id="app">' + SRC + '<\/script>\n</body>\n</html>';
 }
-$('pub').addEventListener('click', () => {
+const GH = {owner: 'shiparno', repo: 'megasport-shifts', path: 'index.html', branch: 'main'};
+const TOK = 'ms-gh-token';
+const getTok = () => { try { return localStorage.getItem(TOK) || ''; } catch (e) { return ''; } };
+function renderTok(){
+  const t = getTok();
+  $('ghState').textContent = t ? 'מפתח פרסום שמור במכשיר הזה ✓' : 'עדיין לא הוגדר מפתח פרסום במכשיר הזה.';
+  $('ghClear').hidden = !t;
+}
+$('ghSave').addEventListener('click', () => {
+  const v = $('ghTok').value.trim();
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { $('ghState').textContent = 'המפתח צריך להתחיל ב-github_pat_ – העתיקו אותו שוב מ-GitHub.'; return; }
+  try { localStorage.setItem(TOK, v); } catch (e) { $('ghState').textContent = 'הדפדפן לא מאפשר לשמור כאן (אולי גלישה פרטית).'; return; }
+  $('ghTok').value = ''; renderTok(); $('tokBox').open = false;
+  showMsgs([['', 'המפתח נשמר. מעכשיו "פרסום לכולם" מעדכן את האפליקציה ישירות.']]);
+});
+$('ghClear').addEventListener('click', () => { try { localStorage.removeItem(TOK); } catch (e) {} renderTok(); });
+renderTok();
+
+function b64utf8(str){
+  const bytes = new TextEncoder().encode(str); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function ghPublish(html, note){
+  const t = getTok(); if (!t) throw new Error('notoken');
+  const url = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+  const hdr = {Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'};
+  const r = await fetch(url + '?ref=' + GH.branch + '&t=' + Date.now(), {headers: hdr, cache: 'no-store'});
+  if (r.status === 401 || r.status === 403) throw new Error('auth');
+  const sha = r.ok ? (await r.json()).sha : undefined;
+  const body = {message: note, content: b64utf8(html), branch: GH.branch};
+  if (sha) body.sha = sha;
+  const p = await fetch(url, {method: 'PUT', headers: {...hdr, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (p.status === 401 || p.status === 403) throw new Error('auth');
+  if (p.status === 404) throw new Error('repo');
+  if (p.status === 409) throw new Error('conflict');
+  if (!p.ok) throw new Error('http ' + p.status);
+}
+$('pub').addEventListener('click', async () => {
   if (!pending) return;
-  const blob = new Blob([buildDoc(pending)], {type:'text/html;charset=utf-8'});
+  if (!getTok()) {
+    $('tokBox').open = true;
+    showMsgs([['w', 'כדי לפרסם מהמכשיר הזה צריך להגדיר פעם אחת מפתח פרסום (למטה).']]);
+    $('tokBox').scrollIntoView({block: 'center'});
+    return;
+  }
+  const b = $('pub'); b.disabled = true; b.textContent = 'מפרסם…';
+  try {
+    await ghPublish(buildDoc(pending), `עדכון סידור – שבוע ${fmt(dayDate(pending.week, 0))} (${pending.updated})`);
+    live = pending; pending = null; view = live;
+    $('pubRow').hidden = true; $('previewBanner').hidden = true; $('file').value = '';
+    showMsgs([['', '✓ פורסם! תוך דקה–שתיים כל העובדים יראו את הסידור החדש. מי שהאפליקציה פתוחה אצלו יקבל הודעה לרענן.']]);
+    render();
+  } catch (e) {
+    const m = e.message;
+    showMsgs([['w', m === 'auth' ? 'GitHub דחה את המפתח – ייתכן שפג תוקפו או שחסרה הרשאת Contents. צרו מפתח חדש והגדירו אותו שוב.'
+      : m === 'repo' ? 'הפרויקט לא נמצא – ודאו שהמפתח ניתן לפרויקט megasport-shifts.'
+      : m === 'conflict' ? 'מישהו עדכן בדיוק עכשיו. לחצו שוב על "פרסום לכולם".'
+      : 'הפרסום נכשל (בדקו חיבור לאינטרנט). אפשר ללחוץ "הורדת הקובץ במקום" ולהעלות ידנית ל-GitHub.']]);
+  }
+  b.disabled = false; b.textContent = 'פרסום לכולם';
+});
+$('dl').addEventListener('click', () => {
+  if (!pending) return;
+  const blob = new Blob([buildDoc(pending)], {type: 'text/html;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'index.html';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  showMsgs([['', 'הקובץ index.html ירד למכשיר. ב-GitHub: נכנסים לפרויקט ← Add file ← Upload files ← גוררים את הקובץ ← Commit changes. תוך כדקה כל החברים יראו את הסידור החדש.']]);
+  showMsgs([['', 'הקובץ index.html ירד. ב-GitHub: Add file ← Upload files ← גוררים את הקובץ ← Commit changes.']]);
 });
+
+/* a newer schedule was published while the app is open → offer a refresh */
+async function checkUpdate(){
+  if (pending || document.querySelector('.updbar')) return;
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'});
+    const m = (await r.text()).match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/);
+    if (!m) return;
+    const d = JSON.parse(m[1]);
+    if (d.updated && d.updated !== live.updated) {
+      const bar = document.createElement('div'); bar.className = 'updbar'; bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span>הסידור עודכן (' + esc(d.updated) + ')</span><button type="button">לרענון</button>';
+      bar.querySelector('button').addEventListener('click', () => location.reload());
+      document.body.appendChild(bar);
+    }
+  } catch (e) {}
+}
+if (/^https?:$/.test(location.protocol)) {
+  setInterval(checkUpdate, 120000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+}
+window.__checkUpdate = checkUpdate;
 window.__build = () => buildDoc(live);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
