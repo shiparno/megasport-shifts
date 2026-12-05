@@ -1,5 +1,5 @@
 // Mega Sport shifts – network first, so a new schedule shows as soon as it is online; cached copy when offline.
-const CACHE = 'megasport-v6';
+const CACHE = 'megasport-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
@@ -11,8 +11,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const net = req.mode === 'navigate' ? fetch(req.url, {cache: 'no-cache'}) : fetch(req);
   e.respondWith(
-    fetch(req).then(res => {
+    net.then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
       return res;
