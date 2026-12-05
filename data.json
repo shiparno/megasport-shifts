@@ -184,13 +184,19 @@
   "נועה"
  ],
  "sample": false,
- "updated": "05/12/2026 15:31",
+ "updated": "05/12/2026 15:32",
  "notes": [
   {
    "id": "mxagbcjn",
    "text": "50 אחוז הנחה על הכל הנעליים",
    "kind": "sale",
    "until": "2026-12-05"
+  },
+  {
+   "id": "mxagcgg2",
+   "text": "אבא תודה זה לא מובן מאליו",
+   "kind": "info",
+   "until": ""
   }
  ]
 }
