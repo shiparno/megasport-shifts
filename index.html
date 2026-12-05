@@ -77,8 +77,9 @@ header.top{background:transparent;color:var(--ink)}
   </div>
 </header>
 
-<section class="wrap notes" id="notes"><div class="note info" role="note">
-      <span class="ntag">הודעה</span><p>שימו לב היום כולם רוקדים ספיר המלכה</p>
+<section class="wrap notes" id="notes"><div class="note alert" role="note">
+      <span class="ntag">חשוב</span><p>ספיר המלכה</p>
+      
     </div></section>
 
 <section class="wrap who">
@@ -218,8 +219,6 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
 .next[hidden]{display:none}
 .next b{color:light-dark(#0e7a72,#5fd8cc);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .row[hidden]{display:none}
-html:not(.mgr) .admin,html:not(.mgr) #tabs button[data-tab=admin]{display:none!important}
-html:not(.mgr) nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tokbox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .tokbox summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .tokbox ol{padding-inline-start:20px}
@@ -312,7 +311,7 @@ nav.tabs button[aria-current=true]::before{content:"";position:absolute;width:36
   <button type="button" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>עדכון</button>
 </nav>
 </main>
-<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""},{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"נועה","t":"","x":""},"w":[]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה"],"sample":false,"updated":"05/12/2026 15:06","notes":[{"id":"mxafewq0","text":"שימו לב היום כולם רוקדים ספיר המלכה","kind":"info","until":""}]}</script>
+<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""},{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"נועה","t":"","x":""},"w":[]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה"],"sample":false,"updated":"05/12/2026 15:12","notes":[{"id":"mxafmysx","text":"ספיר המלכה","kind":"alert","until":"2026-12-05"}]}</script>
 <script id="app">
 {
 document.documentElement.classList.add('js');
@@ -374,9 +373,12 @@ function gridHTML(d, ti, sel, who){
 const NOTE_KIND = {sale: 'מבצע', alert: 'חשוב', info: 'הודעה'};
 const todayISO = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
 const activeNotes = d => (d.notes || []).filter(n => n.text && (!n.until || n.until >= todayISO()));
+function getDismissed(){ try { return JSON.parse(localStorage.getItem('ms-dismiss') || '[]'); } catch (e) { return []; } }
 function notesHTML(d, live){
-  return activeNotes(d).map(n => `<div class="note ${n.kind || 'info'}" role="note">
+  const gone = live ? getDismissed() : [];
+  return activeNotes(d).filter(n => !gone.includes(n.id)).map(n => `<div class="note ${n.kind || 'info'}" role="note">
       <span class="ntag">${NOTE_KIND[n.kind] || NOTE_KIND.info}</span><p>${esc(n.text)}</p>
+      ${live ? `<button type="button" class="ndis" data-nid="${esc(n.id)}" aria-label="הסתרת ההודעה">✕</button>` : ''}
     </div>`).join('');
 }
 function render(){
@@ -434,6 +436,8 @@ document.addEventListener('click', async e => {
     if (tab === 'admin') $('adminBox').open = true;
     window.scrollTo(0, 0); return;
   }
+  const nd = e.target.closest('.ndis');
+  if (nd) { const g = getDismissed(); g.push(nd.dataset.nid); try { localStorage.setItem('ms-dismiss', JSON.stringify(g.slice(-50))); } catch (err) {} render(); return; }
   const c = e.target.closest('.chip');
   if (c) {
     me = c.dataset.n === me ? '' : c.dataset.n;
@@ -715,17 +719,11 @@ $('ghSave').addEventListener('click', () => {
   const v = $('ghTok').value.trim();
   if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { $('ghState').textContent = 'המפתח צריך להתחיל ב-github_pat_ – העתיקו אותו שוב מ-GitHub.'; return; }
   try { localStorage.setItem(TOK, v); } catch (e) { $('ghState').textContent = 'הדפדפן לא מאפשר לשמור כאן (אולי גלישה פרטית).'; return; }
-  $('ghTok').value = ''; renderTok(); applyRole(); $('tokBox').open = false;
+  $('ghTok').value = ''; renderTok(); $('tokBox').open = false;
   showMsgs([['', 'המפתח נשמר. מעכשיו "פרסום לכולם" מעדכן את האפליקציה ישירות.']]);
 });
-$('ghClear').addEventListener('click', () => { try { localStorage.removeItem(TOK); } catch (e) {} renderTok(); applyRole(); });
-function applyRole(){
-  const mgr = !!getTok() || location.hash === '#manager';
-  document.documentElement.classList.toggle('mgr', mgr);
-  if (!mgr && tab === 'admin') { const w = document.querySelector('#tabs button[data-tab=week]'); if (w) w.click(); }
-}
-renderTok(); applyRole();
-window.addEventListener('hashchange', applyRole);
+$('ghClear').addEventListener('click', () => { try { localStorage.removeItem(TOK); } catch (e) {} renderTok(); });
+renderTok();
 
 function b64utf8(str){
   const bytes = new TextEncoder().encode(str); let s = '';
