@@ -77,8 +77,10 @@ header.top{background:transparent;color:var(--ink)}
   </div>
 </header>
 
-<section class="wrap notes" id="notes"><div class="note alert" role="note">
-      <span class="ntag">חשוב</span><p>ספיר המלכה</p>
+<section class="wrap notes" id="notes"><div class="note sale" role="note">
+      <span class="ntag">מבצע</span><p>50 אחוז הנחה על הכל הנעליים</p>
+    </div><div class="note info" role="note">
+      <span class="ntag">הודעה</span><p>אבא תודה זה לא מובן מאליו</p>
     </div></section>
 
 <section class="wrap who">
@@ -194,6 +196,15 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
         <button class="btn ghost" id="dl" type="button">הורדת הקובץ במקום</button>
         <button class="btn ghost" id="cancel" type="button">ביטול</button>
       </div>
+      <div class="remind" id="remind" hidden="">
+        <b>לשלוח תזכורת לעובדים?</b>
+        <p class="small">נפתח וואטסאפ עם הודעה מוכנה – בוחרים את קבוצת העובדים ולוחצים שליחה.</p>
+        <div class="row">
+          <a class="btn or" id="waRemind" href="#" target="_blank" rel="noopener">שליחת תזכורת לקבוצה</a>
+          <button class="btn ghost" id="waPdf" type="button">שליחת PDF של השבוע</button>
+          <button class="btn ghost" id="remindClose" type="button">לא עכשיו</button>
+        </div>
+      </div>
       <details class="tokbox" id="tokBox">
         <summary>הגדרת פרסום במכשיר הזה (פעם אחת)</summary>
         <p class="small" id="ghState"></p>
@@ -220,6 +231,9 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
 .row[hidden]{display:none}
 html:not(.mgr) .admin,html:not(.mgr) #tabs button[data-tab=admin]{display:none!important}
 html:not(.mgr) nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.remind{margin-top:14px;background:var(--orsoft);border:2px solid var(--grn);border-radius:14px;padding:14px}
+.remind[hidden]{display:none}
+.remind p{margin:4px 0 0}
 .tokbox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .tokbox summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .tokbox ol{padding-inline-start:20px}
@@ -312,7 +326,7 @@ nav.tabs button[aria-current=true]::before{content:"";position:absolute;width:36
   <button type="button" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>עדכון</button>
 </nav>
 </main>
-<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""},{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"נועה","t":"","x":""},"w":[]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה"],"sample":false,"updated":"05/12/2026 15:12","notes":[{"id":"mxafmysx","text":"ספיר המלכה","kind":"alert","until":"2026-12-05"}]}</script>
+<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""},{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"נועה","t":"","x":""},"w":[]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[]},"e":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"תומר","t":"","x":""},"w":[{"n":"נועה","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה"],"sample":false,"updated":"05/12/2026 15:32","notes":[{"id":"mxagbcjn","text":"50 אחוז הנחה על הכל הנעליים","kind":"sale","until":"2026-12-05"},{"id":"mxagcgg2","text":"אבא תודה זה לא מובן מאליו","kind":"info","until":""}]}</script>
 <script id="app">
 {
 document.documentElement.classList.add('js');
@@ -762,6 +776,7 @@ $('pub').addEventListener('click', async () => {
     $('pubRow').hidden = true; $('previewBanner').hidden = true; $('file').value = '';
     showMsgs([['', '✓ פורסם! תוך דקה–שתיים כל העובדים יראו את הסידור החדש. מי שהאפליקציה פתוחה אצלו יקבל הודעה לרענן.']]);
     render();
+    showRemind();
   } catch (e) {
     const m = e.message;
     showMsgs([['w', m === 'auth' ? 'GitHub דחה את המפתח – ייתכן שפג תוקפו או שחסרה הרשאת Contents. צרו מפתח חדש והגדירו אותו שוב.'
@@ -780,6 +795,21 @@ $('dl').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   showMsgs([['', 'הקובץ data.json ירד. ב-GitHub: Add file ← Upload files ← גוררים את הקובץ ← Commit changes.']]);
 });
+
+/* reminder to the employees' WhatsApp group after publishing */
+function remindText(d){
+  const link = location.origin + location.pathname;          // never includes #manager
+  const last = dayDate(d.week, 5);
+  const notes = activeNotes(d).map(n => `${n.kind === 'sale' ? '🏷️' : n.kind === 'alert' ? '❗' : '🔔'} ${n.text}`);
+  return `📢 *סידור המשמרות עודכן*\nשבוע ${fmt(dayDate(d.week, 0))}–${fmt(last)}` + (notes.length ? '\n\n' + notes.join('\n') : '') + `\n\nלצפייה בסידור ובמשמרות שלכם:\n${link}`;
+}
+function showRemind(){
+  $('waRemind').href = 'https://wa.me/?text=' + encodeURIComponent(remindText(live));
+  $('remind').hidden = false;
+  $('remind').scrollIntoView({block: 'center'});
+}
+$('remindClose').addEventListener('click', () => { $('remind').hidden = true; });
+$('waPdf').addEventListener('click', e => sendPDF('week', e.currentTarget));
 
 /* a newer schedule was published while the app is open → offer a refresh */
 async function checkUpdate(){
