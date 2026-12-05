@@ -77,6 +77,8 @@ header.top{background:transparent;color:var(--ink)}
   </div>
 </header>
 
+<section class="wrap notes" id="notes"></section>
+
 <section class="wrap who">
   <h2>מי את/ה?</h2>
   <div class="chips" id="who" role="group" aria-label="בחירת עובד/ת"></div>
@@ -220,6 +222,21 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
 #ghTok{flex:1 1 220px;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);direction:ltr}
 .updbar{position:fixed;inset-inline:12px;top:max(12px,env(safe-area-inset-top));z-index:9;background:var(--grad);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px rgba(12,43,104,.3);font-weight:500}
 .updbar button{min-height:40px;border:0;border-radius:10px;padding:6px 16px;background:#fff;color:#0c2b68;font:inherit;font-weight:700;cursor:pointer}
+.notes{display:grid;gap:10px;padding-top:8px}
+.notes:empty{display:none}
+.note{display:flex;align-items:flex-start;gap:12px;border-radius:14px;padding:12px 14px;color:#fff;background:var(--grad);box-shadow:0 6px 18px rgba(12,43,104,.15)}
+.note.sale{background:var(--gradg)}
+.note.alert{background:linear-gradient(135deg,#8c2b2b,#c2492f)}
+.note p{margin:0;flex:1;font-size:17px;font-weight:500;line-height:1.45;white-space:pre-line}
+.ntag{flex:none;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 8px;margin-top:2px}
+.ndis{flex:none;min-width:36px;min-height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;cursor:pointer}
+.enotes textarea{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 10px;resize:vertical;margin-top:6px}
+.nrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
+.nrow label{display:grid;gap:4px;font-size:12px;color:var(--mute);flex:1 1 130px}
+.nlist{list-style:none;margin:0 0 6px;padding:0}
+.nlist li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.nlist .nt{flex:1}
+.nlist .ntag{color:#fff;background:#0c2b68}.nlist .ntag.sale{background:#1f7f4e}.nlist .ntag.alert{background:#a33a2c}
 .edbox{border:2px solid var(--or);border-radius:14px;margin-bottom:16px;background:var(--orsoft)}
 .edbox>summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:17px;min-height:48px;color:light-dark(#0e7a72,#5fd8cc)}
 #ed{padding:0 14px 16px}
@@ -296,7 +313,7 @@ nav.tabs button[aria-current=true]::before{content:"";position:absolute;width:36
 {
 document.documentElement.classList.add('js');
 const SRC = document.getElementById('app').textContent;
-const SHELL = (() => { const c = document.getElementById('page').cloneNode(true); for (const id of ['grid','wk','days','who','mine','msgs']) { const e = c.querySelector('#' + id); if (e) e.innerHTML = ''; } return c.outerHTML; })();
+const SHELL = (() => { const c = document.getElementById('page').cloneNode(true); for (const id of ['grid','wk','days','who','mine','msgs','notes','ed']) { const e = c.querySelector('#' + id); if (e) e.innerHTML = ''; } return c.outerHTML; })();
 const STYLE0 = document.getElementById('st').textContent;
 const DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
 const SH = {m:'בוקר', e:'ערב'};
@@ -350,9 +367,21 @@ function gridHTML(d, ti, sel, who){
       ${i === 5 ? '<div class="sh closed">ערב – סגור</div>' : shift(x,'e',i)}
     </article>`).join('');
 }
+const NOTE_KIND = {sale: 'מבצע', alert: 'חשוב', info: 'הודעה'};
+const todayISO = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+const activeNotes = d => (d.notes || []).filter(n => n.text && (!n.until || n.until >= todayISO()));
+function getDismissed(){ try { return JSON.parse(localStorage.getItem('ms-dismiss') || '[]'); } catch (e) { return []; } }
+function notesHTML(d, live){
+  const gone = live ? getDismissed() : [];
+  return activeNotes(d).filter(n => !gone.includes(n.id)).map(n => `<div class="note ${n.kind || 'info'}" role="note">
+      <span class="ntag">${NOTE_KIND[n.kind] || NOTE_KIND.info}</span><p>${esc(n.text)}</p>
+      ${live ? `<button type="button" class="ndis" data-nid="${esc(n.id)}" aria-label="הסתרת ההודעה">✕</button>` : ''}
+    </div>`).join('');
+}
 function render(){
   const d = view, ti = todayIdx(d.week);
   $('wk').innerHTML = wkHTML(d);
+  $('notes').innerHTML = notesHTML(d, true);
   if (sel === null || sel > 5) sel = ti >= 0 ? ti : 0;
   const mineDays = new Set(me ? myShifts(d, me).map(s => s.i) : []);
   $('days').innerHTML = d.days.map((x,i) => `<button type="button" class="dbtn${i===ti?' td':''}" data-d="${i}" aria-pressed="${i===sel}">${DAYS[i]}<small>${fmt(dayDate(d.week,i))}</small>${mineDays.has(i)?'<span class="dot" aria-label="יש לך משמרת"></span>':''}</button>`).join('');
@@ -404,6 +433,8 @@ document.addEventListener('click', async e => {
     if (tab === 'admin') $('adminBox').open = true;
     window.scrollTo(0, 0); return;
   }
+  const nd = e.target.closest('.ndis');
+  if (nd) { const g = getDismissed(); g.push(nd.dataset.nid); try { localStorage.setItem('ms-dismiss', JSON.stringify(g.slice(-50))); } catch (err) {} render(); return; }
   const c = e.target.closest('.chip');
   if (c) {
     me = c.dataset.n === me ? '' : c.dataset.n;
@@ -670,7 +701,7 @@ function buildDoc(d){
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
   const head = document.head.innerHTML.match(/<meta charset[^>]*>[\s\S]*?<link href="https:\/\/fonts[^>]*>/);
   return '<!DOCTYPE html>\n<html lang="he" dir="rtl">\n<head>\n' + (head ? head[0] : '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מגה ספורט – משמרות</title>') +
-    '\n<style id="st">' + STYLE0 + '</style>\n</head>\n<body>\n' + SHELL.replace('<div class="wk" id="wk"></div>', '<div class="wk" id="wk">' + wkHTML(d) + '</div>').replace('<div class="grid" id="grid"></div>', '<div class="grid" id="grid">' + gridHTML(d, -1, 'all', '') + '</div>') +
+    '\n<style id="st">' + STYLE0 + '</style>\n</head>\n<body>\n' + SHELL.replace('<div class="wk" id="wk"></div>', '<div class="wk" id="wk">' + wkHTML(d) + '</div>').replace('<section class="wrap notes" id="notes"></section>', '<section class="wrap notes" id="notes">' + notesHTML(d, false) + '</section>').replace('<div class="grid" id="grid"></div>', '<div class="grid" id="grid">' + gridHTML(d, -1, 'all', '') + '</div>') +
     '\n<script type="application/json" id="data">' + json + '<\/script>\n<script id="app">' + SRC + '<\/script>\n</body>\n</html>';
 }
 const GH = {owner: 'shiparno', repo: 'megasport-shifts', path: 'index.html', branch: 'main'};
@@ -755,7 +786,7 @@ async function checkUpdate(){
     const d = JSON.parse(m[1]);
     if (d.updated && d.updated !== live.updated) {
       const bar = document.createElement('div'); bar.className = 'updbar'; bar.setAttribute('role', 'status');
-      bar.innerHTML = '<span>הסידור עודכן (' + esc(d.updated) + ')</span><button type="button">לרענון</button>';
+      bar.innerHTML = '<span>יש עדכון בסידור או הודעה חדשה (' + esc(d.updated) + ')</span><button type="button">לרענון</button>';
       bar.querySelector('button').addEventListener('click', () => location.reload());
       document.body.appendChild(bar);
     }
@@ -856,6 +887,16 @@ function renderEditor(){
       <label class="elead"><input type="checkbox" data-lead="${esc(n)}"${(d.leads || []).includes(n) ? ' checked' : ''}> אחראי/ת</label>
       <button type="button" class="ex" data-del="${esc(n)}" aria-label="הסרת ${esc(n)}">✕</button></li>`).join('');
   $('ed').innerHTML = `
+    <section class="es enotes"><h4>הודעות לעובדים</h4>
+      ${(d.notes || []).length ? `<ul class="nlist">${d.notes.map(n => `<li><span class="ntag ${n.kind}">${NOTE_KIND[n.kind] || NOTE_KIND.info}</span><span class="nt">${esc(n.text)}${n.until ? `<small> · עד ${esc(fmt(new Date(n.until + 'T00:00')))}</small>` : ''}${n.until && n.until < todayISO() ? ' <small>(פג תוקף)</small>' : ''}</span><button type="button" class="ex" data-ndel="${esc(n.id)}" aria-label="מחיקת ההודעה">✕</button></li>`).join('')}</ul>` : '<p class="small">אין הודעות פעילות.</p>'}
+      <textarea id="nText" rows="2" maxlength="220" placeholder="למשל: מבצע 50% הנחה על מגוון המוצרים"></textarea>
+      <div class="nrow">
+        <label>סוג<select id="nKind"><option value="info">הודעה</option><option value="sale">מבצע</option><option value="alert">חשוב</option></select></label>
+        <label>מוצג עד (לא חובה)<input type="date" id="nUntil"></label>
+        <button type="button" class="btn" id="nAdd">הוספת הודעה</button>
+      </div>
+      <p class="small">ההודעה תופיע לעובדים אחרי "פרסום לכולם". אחרי התאריך שנבחר היא נעלמת לבד.</p>
+    </section>
     <div class="eweek">
       <label>תחילת שבוע (ראשון)<input type="date" id="edWeek" value="${d.week}"></label>
       <label>שעון<select id="edSeason"><option${d.season === 'חורף' ? ' selected' : ''}>חורף</option><option${d.season === 'קיץ' ? ' selected' : ''}>קיץ</option></select></label>
@@ -878,6 +919,7 @@ function openEditor(){
   if (!draft) {
     draft = clone(pending || live);
     if (!draft.leads) draft.leads = clone(draft.staff || []);
+    if (!draft.notes) draft.notes = [];
     draft.days.forEach((x, i) => { ['m', 'e'].forEach(k => { x[k] = x[k] || blankShift(); x[k].lead = x[k].lead || {n: '', t: '', x: ''}; x[k].w = x[k].w || []; }); });
     const ti = todayIdx(draft.week); edDay = ti >= 0 ? ti : 0;
   }
@@ -895,6 +937,14 @@ $('ed').addEventListener('click', e => {
   if (row && t.closest('.ex')) { draft.days[edDay][row.dataset.k].w.splice(+row.dataset.j, 1); touch(true); return; }
   const del = t.closest('[data-del]');
   if (del) { const n = del.dataset.del; draft.staff = draft.staff.filter(s => s !== n); draft.leads = draft.leads.filter(s => s !== n); touch(true); return; }
+  if (t.id === 'nAdd') {
+    const text = $('nText').value.trim();
+    if (!text) { $('nText').focus(); return; }
+    draft.notes.push({id: Date.now().toString(36), text, kind: $('nKind').value, until: $('nUntil').value || ''});
+    touch(true); return;
+  }
+  const ndel = t.closest('[data-ndel]');
+  if (ndel) { draft.notes = draft.notes.filter(n => n.id !== ndel.dataset.ndel); touch(true); return; }
   if (t.id === 'edAdd') {
     const n = $('edName').value.trim();
     if (!n) return;
