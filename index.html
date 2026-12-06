@@ -456,7 +456,8 @@ function renderMine(){
   box.hidden = false;
   box.innerHTML = `<h2>המשמרות של ${esc(me)} השבוע · ${list.length}</h2>
     ${list.length ? `<ol>${list.map(s => `<li><span class="t">${s.t}</span><span><b>${DAYS[s.i]}</b> ${fmt(dayDate(view.week,s.i))} · ${SH[s.k]}${s.lead?' <span class="tag">אחראי/ת משמרת</span>':''}</span></li>`).join('')}</ol>` : '<p>אין לך משמרות השבוע.</p>'}
-    <div class="acts"><button class="btn" type="button" id="pdfMine">שליחת PDF של המשמרות שלי</button></div>`;
+    <div class="acts"><button class="btn" type="button" id="pdfMine">שליחת PDF של המשמרות שלי</button>
+      <button class="btn ghost" type="button" id="logout">התנתקות</button></div>`;
 }
 
 document.addEventListener('click', async e => {
@@ -474,6 +475,10 @@ document.addEventListener('click', async e => {
     me = c.dataset.n === me ? '' : c.dataset.n;
     try { localStorage.setItem('ms-me', me); } catch (err) {}
     render(); return;
+  }
+  if (e.target.closest('#logout')) {
+    me = ''; try { localStorage.removeItem('ms-me'); } catch (err) {}
+    render(); window.scrollTo(0, 0); return;
   }
   const pb = e.target.closest('#pdfMine, #pdfWeek');
   if (pb) { sendPDF(pb.id === 'pdfMine' ? 'me' : 'week', pb); return; }
@@ -886,15 +891,16 @@ function ping(force){
   LS.set(k, String(Date.now())); online = true;
   send(me, 'open', live.updated || '');
 }
-function leave(name){
-  if (!online || !name) return;
+function leave(name, force){
+  if ((!online && !force) || !name) return;
   online = false; LS.set('ms-open-' + name, '0');
   send(name, 'read', 'close');
 }
 document.addEventListener('click', e => {
-  if (!e.target.closest('.chip')) return;
+  const out = e.target.closest('#logout');
+  if (!e.target.closest('.chip') && !out) return;
   setTimeout(() => {                                            // runs after the app has updated "me"
-    if (lastMe && lastMe !== me) leave(lastMe);
+    if (lastMe && lastMe !== me) leave(lastMe, !!out);
     lastMe = me;
     if (me) ping(true);
   }, 0);
