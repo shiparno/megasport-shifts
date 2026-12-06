@@ -201,7 +201,7 @@
   "נועה"
  ],
  "sample": false,
- "updated": "06/12/2026 09:07",
+ "updated": "06/12/2026 20:37",
  "notes": [
   {
    "id": "mxbhxooy",
@@ -215,5 +215,6 @@
    "kind": "alert",
    "until": "2026-12-06"
   }
- ]
+ ],
+ "logUrl": ""
 }
