@@ -201,13 +201,19 @@
   "נועה"
  ],
  "sample": false,
- "updated": "06/12/2026 09:04",
+ "updated": "06/12/2026 09:07",
  "notes": [
   {
    "id": "mxbhxooy",
    "text": "חג חנוכה שמח לכולם 💗",
    "kind": "info",
    "until": "2026-12-12"
+  },
+  {
+   "id": "mxbi0pdq",
+   "text": "קוד יומי 021763",
+   "kind": "alert",
+   "until": "2026-12-06"
   }
  ]
 }
