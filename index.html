@@ -206,7 +206,7 @@ details.box>summary{cursor:pointer;padding:16px 20px;font-weight:700;font-size:1
         </div>
       </div>
       <details class="tokbox" id="trkBox">
-        <summary>מי נכנס ומי אישר קריאה</summary>
+        <summary>מי מחובר ומי התחבר</summary>
         <div class="row">
           <input id="trkKey" type="password" autocomplete="off" placeholder="המילה הסודית מהסקריפט" aria-label="מילה סודית למעקב">
           <button class="btn" id="trkLoad" type="button">הצגה / רענון</button>
@@ -409,14 +409,9 @@ function gridHTML(d, ti, sel, who){
 const NOTE_KIND = {sale: 'מבצע', alert: 'חשוב', info: 'הודעה'};
 const todayISO = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
 const activeNotes = d => (d.notes || []).filter(n => n.text && (!n.until || n.until >= todayISO()));
-function readSet(){ try { return JSON.parse(localStorage.getItem('ms-read') || '[]'); } catch (e) { return []; } }
 function notesHTML(d, live){
-  const track = live && d.logUrl, rs = track ? readSet() : [];
-  const btn = ref => rs.includes(ref) ? '<span class="nok">✓ קראתי</span>' : `<button type="button" class="nread" data-ref="${esc(ref)}">אישור קריאה</button>`;
-  const upd = track && d.updated && !rs.includes('upd:' + d.updated)
-    ? `<div class="note upd" role="note"><span class="ntag">עדכון</span><p>הסידור עודכן (${esc(d.updated)}). אשרו שראיתם.</p>${btn('upd:' + d.updated)}</div>` : '';
-  return upd + activeNotes(d).map(n => `<div class="note ${n.kind || 'info'}" role="note">
-      <span class="ntag">${NOTE_KIND[n.kind] || NOTE_KIND.info}</span><p>${esc(n.text)}</p>${track ? btn(n.id) : ''}
+  return activeNotes(d).map(n => `<div class="note ${n.kind || 'info'}" role="note">
+      <span class="ntag">${NOTE_KIND[n.kind] || NOTE_KIND.info}</span><p>${esc(n.text)}</p>
     </div>`).join('');
 }
 function render(){
@@ -869,39 +864,26 @@ async function loadLatest(){
     }
   } catch (e) {}
 }
-loadLatest().then(() => setTimeout(trackOpen, 300));
+loadLatest().then(() => setTimeout(() => ping(false), 300));
 
-/* ---------- tracking: who opened the app, who confirmed reading (Google Apps Script log) ---------- */
+/* ---------- presence: who is connected now / when each employee last connected (Google Apps Script log) ---------- */
 const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const DEV = (() => { let v = LS.get('ms-dev'); if (!v) { v = Math.random().toString(36).slice(2, 10); LS.set('ms-dev', v); } return v; })();
-function track(type, ref){
+const PING = 5 * 60 * 1000, ONLINE = 7 * 60 * 1000;
+function ping(force){
   const url = live.logUrl;
-  if (!url || !me) return;
-  const body = JSON.stringify({name: me, type, ref: ref || '', dev: DEV});
+  if (!url || !me || getTok()) return;                          // the manager's own device is not counted
+  if (document.visibilityState === 'hidden') return;
+  const k = 'ms-open-' + me, last = +(LS.get(k) || 0);
+  if (!force && Date.now() - last < PING - 5000) return;
+  LS.set(k, String(Date.now()));
+  const body = JSON.stringify({name: me, type: 'open', ref: live.updated || '', dev: DEV});
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
   fetch(url, {method: 'POST', mode: 'no-cors', body}).catch(() => {});
 }
-function trackOpen(){
-  if (!me || !live.logUrl || getTok()) return;                  // the manager's own device is not counted
-  const k = 'ms-open-' + me, last = +(LS.get(k) || 0);
-  if (Date.now() - last < 20 * 60 * 1000) return;               // at most once every 20 minutes
-  LS.set(k, String(Date.now())); track('open', live.updated || '');
-}
-document.addEventListener('click', e => {
-  if (e.target.closest('.chip')) { setTimeout(trackOpen, 0); return; }
-  const rb = e.target.closest('.nread');
-  if (!rb) return;
-  if (!me) {
-    rb.textContent = 'קודם בוחרים את השם ב"המשמרות שלי"';
-    const mt = document.querySelector('#tabs button[data-tab=me]');
-    setTimeout(() => { if (mt && getComputedStyle(mt).display !== 'none') mt.click(); else $('who').scrollIntoView({block: 'center'}); }, 900);
-    return;
-  }
-  const ref = rb.dataset.ref, rs = readSet();
-  if (!rs.includes(ref)) { rs.push(ref); LS.set('ms-read', JSON.stringify(rs.slice(-200))); }
-  track('read', ref); render();
-});
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') trackOpen(); });
+document.addEventListener('click', e => { if (e.target.closest('.chip')) setTimeout(() => ping(true), 0); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(false); });
+setInterval(() => ping(false), PING);
 
 /* manager view */
 const whenTxt = iso => {
@@ -913,7 +895,7 @@ const whenTxt = iso => {
 };
 async function loadTracking(){
   const box = $('trk'), key = $('trkKey').value.trim() || LS.get('ms-trk-key') || '';
-  if (!live.logUrl) { box.innerHTML = '<p class="small">עוד לא הוגדרה כתובת גיליון. מדביקים אותה ב"עריכה ישירה" ← "מעקב כניסות ואישורי קריאה" ומפרסמים.</p>'; return; }
+  if (!live.logUrl) { box.innerHTML = '<p class="small">עוד לא הוגדרה כתובת גיליון. מדביקים אותה ב"עריכה ישירה" ← "מעקב חיבורים" ומפרסמים.</p>'; return; }
   if (!key) { box.innerHTML = '<p class="small">מקלידים את המילה הסודית שכתבתם בסקריפט.</p>'; return; }
   LS.set('ms-trk-key', key); $('trkKey').value = '';
   box.innerHTML = '<p class="small">טוען…</p>';
@@ -921,33 +903,28 @@ async function loadTracking(){
     const r = await fetch(live.logUrl + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
     const j = await r.json();
     if (j.error) { box.innerHTML = '<p class="small" style="color:var(--warn)">המילה הסודית לא נכונה.</p>'; LS.set('ms-trk-key', ''); return; }
-    const rows = j.rows || [];
-    const notes = activeNotes(live);
-    const updRef = 'upd:' + live.updated;
+    const rows = (j.rows || []).filter(r => r[2] === 'open');
+    const now = Date.now(), today = new Date().toDateString();
     const names = [...new Set([...(live.staff || []), ...rows.map(r => r[1])])];
     const info = names.map(n => {
-      const mine = rows.filter(r => r[1] === n);
-      const opens = mine.filter(r => r[2] === 'open');
-      const reads = new Set(mine.filter(r => r[2] === 'read').map(r => r[3]));
-      const lastSeen = mine.length ? mine.reduce((a, r) => r[0] > a ? r[0] : a, '') : '';
-      return {n, lastSeen, opened: opens.length, upd: reads.has(updRef), notes: notes.map(x => reads.has(x.id))};
-    }).sort((a, b) => (b.lastSeen || '').localeCompare(a.lastSeen || ''));
+      const mine = rows.filter(x => x[1] === n);
+      const last = mine.reduce((a, x) => x[0] > a ? x[0] : a, '');
+      const online = last && now - new Date(last).getTime() < ONLINE;
+      const todayN = mine.filter(x => new Date(x[0]).toDateString() === today).length;
+      return {n, last, online, todayN};
+    }).sort((a, b) => (b.online - a.online) || (b.last || '').localeCompare(a.last || ''));
     const staffN = (live.staff || []).length || info.length;
-    const seenSinceUpd = info.filter(i => i.lastSeen && i.upd).length;
-    box.innerHTML = `<div class="trk-sum"><span>אישרו את הסידור הנוכחי: ${info.filter(i => i.upd).length}/${staffN}</span>
-        ${notes.map((x, k) => `<span>הודעה ${k + 1}: ${info.filter(i => i.notes[k]).length}/${staffN}</span>`).join('')}</div>
-      ${notes.length ? `<p class="small">${notes.map((x, k) => `הודעה ${k + 1} = "${esc(x.text.slice(0, 40))}${x.text.length > 40 ? '…' : ''}"`).join(' · ')}</p>` : ''}
-      <ul class="trk">${info.map(i => `<li><b>${esc(i.n)}</b><span class="when">${i.lastSeen ? 'פעילות אחרונה: ' + whenTxt(i.lastSeen) : 'עוד לא נכנס/ה'}</span>
-        <span class="marks"><span class="mk${i.upd ? ' y' : ''}">${i.upd ? '✓' : '✗'} סידור</span>${i.notes.map((ok, k) => `<span class="mk${ok ? ' y' : ''}">${ok ? '✓' : '✗'} הודעה ${k + 1}</span>`).join('')}</span></li>`).join('')}</ul>
-      <p class="small">המעקב לפי השם שהעובד/ת בחר/ה ב"המשמרות שלי". כניסה נרשמת פעם ב-20 דקות לכל היותר.</p>`;
-    void seenSinceUpd;
+    box.innerHTML = `<div class="trk-sum"><span>🟢 מחוברים עכשיו: ${info.filter(i => i.online).length}</span>
+        <span>התחברו היום: ${info.filter(i => i.todayN).length}/${staffN}</span></div>
+      <ul class="trk">${info.map(i => `<li><b>${i.online ? '🟢 ' : ''}${esc(i.n)}</b>
+        <span class="when">${i.online ? 'מחובר/ת עכשיו' : i.last ? 'התחבר/ה לאחרונה: ' + whenTxt(i.last) : 'עוד לא התחבר/ה'}</span></li>`).join('')}</ul>
+      <p class="small">עודכן ${whenTxt(new Date().toISOString())}. "מחובר/ת עכשיו" = האפליקציה פתוחה אצלו/ה בדקות האחרונות. הזיהוי לפי השם שנבחר ב"המשמרות שלי".</p>`;
   } catch (e) {
-    box.innerHTML = '<p class="small" style="color:var(--warn)">לא הצלחתי לקרוא את הגיליון. בדקו את הכתובת ושההפצה של הסקריפט מוגדרת ל"כל אחד" (Anyone).</p>';
+    box.innerHTML = '<p class="small" style="color:var(--warn)">לא הצלחתי לקרוא את הגיליון. בדקו את הכתובת ושבהגדרת הפריסה "למי יש גישה" = כולם.</p>';
   }
 }
 $('trkLoad').addEventListener('click', loadTracking);
 $('trkBox').addEventListener('toggle', () => { if ($('trkBox').open && LS.get('ms-trk-key')) loadTracking(); });
-
 window.__checkUpdate = checkUpdate;
 window.__build = () => buildDoc(live);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -1049,9 +1026,9 @@ function renderEditor(){
       </div>
       <p class="small">ההודעה תופיע לעובדים אחרי "פרסום לכולם". אחרי התאריך שנבחר היא נעלמת לבד.</p>
     </section>
-    <section class="es"><h4>מעקב כניסות ואישורי קריאה</h4>
+    <section class="es"><h4>מעקב חיבורים</h4>
       <label class="elog">כתובת הגיליון (Google Apps Script)<input type="url" id="edLog" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(d.logUrl || '')}"></label>
-      <p class="small">אחרי הדבקה – "פרסום לכולם". מאותו רגע העובדים יראו כפתור "אישור קריאה", ובמסך "מי נכנס ומי אישר" תראו את הנתונים.</p>
+      <p class="small">אחרי הדבקה – "פרסום לכולם". מאותו רגע תראו במסך "מי מחובר ומי התחבר" את החיבורים של העובדים.</p>
     </section>
     <div class="eweek">
       <label>תחילת שבוע (ראשון)<input type="date" id="edWeek" value="${d.week}"></label>
