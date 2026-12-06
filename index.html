@@ -347,7 +347,7 @@ nav.tabs button[aria-current=true]::before{content:"";position:absolute;width:36
   <button type="button" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>עדכון</button>
 </nav>
 </main>
-<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"10:00","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"יואב","t":"","x":""},{"n":"ספיר","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה"],"sample":false,"updated":"06/12/2026 09:07","notes":[{"id":"mxbhxooy","text":"חג חנוכה שמח לכולם 💗","kind":"info","until":"2026-12-12"},{"id":"mxbi0pdq","text":"קוד יומי 021763","kind":"alert","until":"2026-12-06"}]}</script>
+<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"10:00","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"יואב","t":"","x":""},{"n":"ספיר","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה"],"sample":false,"updated":"06/12/2026 20:40","notes":[{"id":"mxbhxooy","text":"חג חנוכה שמח לכולם 💗","kind":"info","until":"2026-12-12"},{"id":"mxbi0pdq","text":"קוד יומי 021763","kind":"alert","until":"2026-12-06"}],"logUrl":"https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"}</script>
 <script id="app">
 {
 document.documentElement.classList.add('js');
@@ -869,20 +869,38 @@ loadLatest().then(() => setTimeout(() => ping(false), 300));
 /* ---------- presence: who is connected now / when each employee last connected (Google Apps Script log) ---------- */
 const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const DEV = (() => { let v = LS.get('ms-dev'); if (!v) { v = Math.random().toString(36).slice(2, 10); LS.set('ms-dev', v); } return v; })();
-const PING = 5 * 60 * 1000, ONLINE = 7 * 60 * 1000;
-function ping(force){
+const PING = 4 * 60 * 1000, ONLINE = 6 * 60 * 1000;
+// events: {type:'open'} = connected / still connected; {type:'read', ref:'close'} = left the app (the sheet script keeps both)
+function send(name, type, ref){
   const url = live.logUrl;
-  if (!url || !me || getTok()) return;                          // the manager's own device is not counted
-  if (document.visibilityState === 'hidden') return;
-  const k = 'ms-open-' + me, last = +(LS.get(k) || 0);
-  if (!force && Date.now() - last < PING - 5000) return;
-  LS.set(k, String(Date.now()));
-  const body = JSON.stringify({name: me, type: 'open', ref: live.updated || '', dev: DEV});
+  if (!url || !name || getTok()) return;                        // the manager's own device is not counted
+  const body = JSON.stringify({name, type, ref: ref || '', dev: DEV});
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], {type: 'text/plain'}))) return; } catch (e) {}
-  fetch(url, {method: 'POST', mode: 'no-cors', body}).catch(() => {});
+  fetch(url, {method: 'POST', mode: 'no-cors', body, keepalive: true}).catch(() => {});
 }
-document.addEventListener('click', e => { if (e.target.closest('.chip')) setTimeout(() => ping(true), 0); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(false); });
+let online = false, lastMe = me;
+function ping(force){
+  if (!me || !live.logUrl || getTok() || document.visibilityState === 'hidden') return;
+  const k = 'ms-open-' + me, last = +(LS.get(k) || 0);
+  if (!force && online && Date.now() - last < PING - 5000) return;
+  LS.set(k, String(Date.now())); online = true;
+  send(me, 'open', live.updated || '');
+}
+function leave(name){
+  if (!online || !name) return;
+  online = false; LS.set('ms-open-' + name, '0');
+  send(name, 'read', 'close');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.chip')) return;
+  setTimeout(() => {                                            // runs after the app has updated "me"
+    if (lastMe && lastMe !== me) leave(lastMe);
+    lastMe = me;
+    if (me) ping(true);
+  }, 0);
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(me); else ping(true); });
+window.addEventListener('pagehide', () => leave(me));
 setInterval(() => ping(false), PING);
 
 /* manager view */
@@ -903,14 +921,17 @@ async function loadTracking(){
     const r = await fetch(live.logUrl + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
     const j = await r.json();
     if (j.error) { box.innerHTML = '<p class="small" style="color:var(--warn)">המילה הסודית לא נכונה.</p>'; LS.set('ms-trk-key', ''); return; }
-    const rows = (j.rows || []).filter(r => r[2] === 'open');
+    const rows = (j.rows || []).filter(r => r[2] === 'open' || (r[2] === 'read' && r[3] === 'close'));
+    const isOpen = r => r[2] === 'open';
     const now = Date.now(), today = new Date().toDateString();
     const names = [...new Set([...(live.staff || []), ...rows.map(r => r[1])])];
     const info = names.map(n => {
-      const mine = rows.filter(x => x[1] === n);
-      const last = mine.reduce((a, x) => x[0] > a ? x[0] : a, '');
-      const online = last && now - new Date(last).getTime() < ONLINE;
-      const todayN = mine.filter(x => new Date(x[0]).toDateString() === today).length;
+      const mine = rows.filter(x => x[1] === n).sort((a, b) => a[0].localeCompare(b[0]));
+      const opens = mine.filter(isOpen);
+      const latest = mine[mine.length - 1];
+      const last = opens.length ? opens[opens.length - 1][0] : '';
+      const online = !!latest && isOpen(latest) && now - new Date(latest[0]).getTime() < ONLINE;
+      const todayN = opens.filter(x => new Date(x[0]).toDateString() === today).length;
       return {n, last, online, todayN};
     }).sort((a, b) => (b.online - a.online) || (b.last || '').localeCompare(a.last || ''));
     const staffN = (live.staff || []).length || info.length;
@@ -918,7 +939,7 @@ async function loadTracking(){
         <span>התחברו היום: ${info.filter(i => i.todayN).length}/${staffN}</span></div>
       <ul class="trk">${info.map(i => `<li><b>${i.online ? '🟢 ' : ''}${esc(i.n)}</b>
         <span class="when">${i.online ? 'מחובר/ת עכשיו' : i.last ? 'התחבר/ה לאחרונה: ' + whenTxt(i.last) : 'עוד לא התחבר/ה'}</span></li>`).join('')}</ul>
-      <p class="small">עודכן ${whenTxt(new Date().toISOString())}. "מחובר/ת עכשיו" = האפליקציה פתוחה אצלו/ה בדקות האחרונות. הזיהוי לפי השם שנבחר ב"המשמרות שלי".</p>`;
+      <p class="small">עודכן ${whenTxt(new Date().toISOString())}. "מחובר/ת עכשיו" = האפליקציה פתוחה אצלו/ה כרגע. סגירה או מעבר לאפליקציה אחרת = התנתקות. הזיהוי לפי השם שנבחר ב"המשמרות שלי".</p>`;
   } catch (e) {
     box.innerHTML = '<p class="small" style="color:var(--warn)">לא הצלחתי לקרוא את הגיליון. בדקו את הכתובת ושבהגדרת הפריסה "למי יש גישה" = כולם.</p>';
   }
