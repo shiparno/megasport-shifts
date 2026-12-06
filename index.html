@@ -247,6 +247,7 @@ html:not(.mgr) nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .trk{list-style:none;margin:0;padding:0}
 .trk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .trk b{font-size:16px}.trk .when{font-size:13px;color:var(--mute);text-align:end}
+.trk .when2{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .trk .marks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .trk .mk{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:light-dark(#f6dede,#4a2222);color:var(--warn)}
 .trk .mk.y{background:light-dark(#d3efe0,#14402c);color:var(--grn)}
@@ -874,7 +875,7 @@ loadLatest().then(() => setTimeout(() => ping(false), 300));
 /* ---------- presence: who is connected now / when each employee last connected (Google Apps Script log) ---------- */
 const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const DEV = (() => { let v = LS.get('ms-dev'); if (!v) { v = Math.random().toString(36).slice(2, 10); LS.set('ms-dev', v); } return v; })();
-const PING = 4 * 60 * 1000, ONLINE = 6 * 60 * 1000;
+const PING = 2 * 60 * 1000, ONLINE = 3 * 60 * 1000;
 // events: {type:'open'} = connected / still connected; {type:'read', ref:'close'} = left the app (the sheet script keeps both)
 function send(name, type, ref){
   const url = live.logUrl;
@@ -922,7 +923,7 @@ async function loadTracking(){
   if (!live.logUrl) { box.innerHTML = '<p class="small">עוד לא הוגדרה כתובת גיליון. מדביקים אותה ב"עריכה ישירה" ← "מעקב חיבורים" ומפרסמים.</p>'; return; }
   if (!key) { box.innerHTML = '<p class="small">מקלידים את המילה הסודית שכתבתם בסקריפט.</p>'; return; }
   LS.set('ms-trk-key', key); $('trkKey').value = '';
-  box.innerHTML = '<p class="small">טוען…</p>';
+  if (!box.querySelector('.trk')) box.innerHTML = '<p class="small">טוען…</p>';
   try {
     const r = await fetch(live.logUrl + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
     const j = await r.json();
@@ -934,24 +935,32 @@ async function loadTracking(){
     const info = names.map(n => {
       const mine = rows.filter(x => x[1] === n).sort((a, b) => a[0].localeCompare(b[0]));
       const opens = mine.filter(isOpen);
-      const latest = mine[mine.length - 1];
       const last = opens.length ? opens[opens.length - 1][0] : '';
-      const online = !!latest && isOpen(latest) && now - new Date(latest[0]).getTime() < ONLINE;
+      const byDev = {};
+      mine.forEach(x => { byDev[x[4] || '?'] = x; });                 // latest event per device
+      const online = Object.values(byDev).some(x => isOpen(x) && now - new Date(x[0]).getTime() < ONLINE);
+      const latest = mine[mine.length - 1];
+      const offAt = !online && latest ? (isOpen(latest) ? new Date(new Date(latest[0]).getTime() + ONLINE).toISOString() : latest[0]) : '';
       const todayN = opens.filter(x => new Date(x[0]).toDateString() === today).length;
-      return {n, last, online, todayN};
+      return {n, last, online, offAt, todayN};
     }).sort((a, b) => (b.online - a.online) || (b.last || '').localeCompare(a.last || ''));
     const staffN = (live.staff || []).length || info.length;
     box.innerHTML = `<div class="trk-sum"><span>🟢 מחוברים עכשיו: ${info.filter(i => i.online).length}</span>
         <span>התחברו היום: ${info.filter(i => i.todayN).length}/${staffN}</span></div>
       <ul class="trk">${info.map(i => `<li><b>${i.online ? '🟢 ' : ''}${esc(i.n)}</b>
-        <span class="when">${i.online ? 'מחובר/ת עכשיו' : i.last ? 'התחבר/ה לאחרונה: ' + whenTxt(i.last) : 'עוד לא התחבר/ה'}</span></li>`).join('')}</ul>
-      <p class="small">עודכן ${whenTxt(new Date().toISOString())}. "מחובר/ת עכשיו" = האפליקציה פתוחה אצלו/ה כרגע. סגירה או מעבר לאפליקציה אחרת = התנתקות. הזיהוי לפי השם שנבחר ב"המשמרות שלי".</p>`;
+        <span class="when">${i.online ? 'מחובר/ת עכשיו' : i.last ? 'התנתק/ה: ' + whenTxt(i.offAt) : 'עוד לא התחבר/ה'}</span>
+        ${!i.online && i.last ? `<span class="when2">התחבר/ה: ${whenTxt(i.last)}</span>` : ''}</li>`).join('')}</ul>
+      <p class="small">מתעדכן לבד כל 30 שניות · עודכן ${whenTxt(new Date().toISOString())}. סגירה, מעבר לאפליקציה אחרת או "התנתקות" נרשמים מיד; אם הטלפון איבד קשר – אחרי עד 3 דקות. הזיהוי לפי השם שנבחר ב"המשמרות שלי".</p>`;
   } catch (e) {
     box.innerHTML = '<p class="small" style="color:var(--warn)">לא הצלחתי לקרוא את הגיליון. בדקו את הכתובת ושבהגדרת הפריסה "למי יש גישה" = כולם.</p>';
   }
 }
 $('trkLoad').addEventListener('click', loadTracking);
 $('trkBox').addEventListener('toggle', () => { if ($('trkBox').open && LS.get('ms-trk-key')) loadTracking(); });
+setInterval(() => {                                             // auto-refresh while the manager is looking at it
+  const shown = $('trkBox').open && document.visibilityState === 'visible' && (tab === 'admin' || !matchMedia('(max-width:600px)').matches);
+  if (shown && LS.get('ms-trk-key')) loadTracking();
+}, 30000);
 window.__checkUpdate = checkUpdate;
 window.__build = () => buildDoc(live);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
