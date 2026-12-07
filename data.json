@@ -201,7 +201,7 @@
   "נועה"
  ],
  "sample": false,
- "updated": "06/12/2026 20:40",
+ "updated": "07/12/2026 08:52",
  "notes": [
   {
    "id": "mxbhxooy",
@@ -210,10 +210,10 @@
    "until": "2026-12-12"
   },
   {
-   "id": "mxbi0pdq",
-   "text": "קוד יומי 021763",
-   "kind": "alert",
-   "until": "2026-12-06"
+   "id": "mxcwxzl5",
+   "text": "קוד יומי 030370",
+   "kind": "info",
+   "until": "2026-12-07"
   }
  ],
  "logUrl": "https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"
