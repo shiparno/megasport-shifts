@@ -201,7 +201,7 @@
   "נועה"
  ],
  "sample": false,
- "updated": "07/12/2026 08:52",
+ "updated": "07/12/2026 08:53",
  "notes": [
   {
    "id": "mxbhxooy",
@@ -210,9 +210,9 @@
    "until": "2026-12-12"
   },
   {
-   "id": "mxcwxzl5",
+   "id": "mxcwz0xf",
    "text": "קוד יומי 030370",
-   "kind": "info",
+   "kind": "alert",
    "until": "2026-12-07"
   }
  ],
