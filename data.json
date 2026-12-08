@@ -202,19 +202,13 @@
   "יואב"
  ],
  "sample": false,
- "updated": "09/12/2026 00:00",
+ "updated": "09/12/2026 00:06",
  "notes": [
   {
    "id": "mxedziem",
    "text": "חנוכה שמח לכולם 💗",
    "kind": "info",
    "until": "2026-12-12"
-  },
-  {
-   "id": "mxee0d4b",
-   "text": "קוד יומי 010280",
-   "kind": "alert",
-   "until": ""
   }
  ],
  "logUrl": "https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"
