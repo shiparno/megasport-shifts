@@ -202,7 +202,7 @@
   "יואב"
  ],
  "sample": false,
- "updated": "08/12/2026 09:38",
+ "updated": "09/12/2026 00:00",
  "notes": [
   {
    "id": "mxedziem",
@@ -215,6 +215,12 @@
    "text": "קוד יומי 010280",
    "kind": "alert",
    "until": ""
+  },
+  {
+   "id": "mxf8t43u",
+   "text": "לילה טוב",
+   "kind": "info",
+   "until": "2026-12-09"
   }
  ],
  "logUrl": "https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"
