@@ -1,6 +1,6 @@
 // Mega Sport shifts – network first, so a new schedule shows as soon as it is online; cached copy when offline.
-const CACHE = 'megasport-v19';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './intro.mp3'];
+const CACHE = 'megasport-v20';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,6 +11,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.headers.has('range') || /\.(mp3|m4a|wav|ogg)$/i.test(new URL(req.url).pathname)) return;   // let the browser stream audio itself (iPhone needs this)
   const net = req.mode === 'navigate' ? fetch(req.url, {cache: 'no-cache'}) : fetch(req);
   e.respondWith(
     net.then(res => {

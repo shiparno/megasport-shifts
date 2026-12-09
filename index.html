@@ -100,7 +100,6 @@ header.top .wrap{position:relative;z-index:1}
   .sp-date:empty{display:none}
   .sp-sub{position:relative;z-index:3;margin:0;font-size:clamp(17px,4.6vw,21px);font-weight:500;direction:ltr;opacity:.95;animation:spin .8s .4s ease-out both}
   .sp-tap{position:relative;z-index:3;margin:26px 0 0;font-size:14px;direction:ltr;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 18px;animation:spin .8s .6s ease-out both}
-  .sp-mute{position:absolute;z-index:4;top:max(14px,env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
   .splash.out{opacity:0;visibility:hidden}
   .splash[hidden]{display:none}
   .splash:focus-visible{outline:4px solid #fff;outline-offset:-8px}
@@ -112,8 +111,6 @@ header.top .wrap{position:relative;z-index:1}
   <p class="sp-date" id="spDate"></p>
   <p class="sp-sub">Welcome to the updated schedule</p>
   <p class="sp-tap">Tap to continue</p>
-  <audio id="spAudio" src="intro.mp3" preload="auto"></audio>
-  <button type="button" class="sp-mute" id="spMute" aria-label="השתקת צליל הפתיחה">🔊</button>
 </div>
 <header class="top">
   <div class="wrap">
@@ -410,27 +407,9 @@ if (SPLASH) {
   const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   document.getElementById('spDate').textContent = `יום ${HE_DAYS[now0.getDay()]} ${now0.getDate()} ב${HE_MONTHS[now0.getMonth()]} ${now0.getFullYear()}`;
   document.documentElement.style.overflow = 'hidden';
-  const au = document.getElementById('spAudio'), mute = document.getElementById('spMute');
-  let muted = false, played = false;
-  try { muted = localStorage.getItem('ms-mute') === '1'; } catch (e) {}
-  const showMute = () => { mute.textContent = muted ? '🔇' : '🔊'; mute.setAttribute('aria-label', muted ? 'הפעלת צליל הפתיחה' : 'השתקת צליל הפתיחה'); };
-  const playIntro = () => {
-    if (muted || played || !au) return Promise.resolve();
-    return au.play().then(() => { played = true; }).catch(() => {});
-  };
-  if (mute) {
-    showMute();
-    mute.addEventListener('click', e => {
-      e.stopPropagation();
-      muted = !muted; try { localStorage.setItem('ms-mute', muted ? '1' : '0'); } catch (err) {}
-      showMute();
-      if (muted && au) { au.pause(); au.currentTime = 0; } else { played = false; playIntro(); }
-    });
-  }
-  playIntro();                                  // allowed on some devices; otherwise plays on the first tap
   const enter = () => {
     if (SPLASH.classList.contains('out')) return;
-    playIntro();
+    try { const snd = new Audio('intro.mp3'); snd.play().catch(() => {}); } catch (e) {}   // started by the tap itself, so phones allow it
     SPLASH.classList.add('out'); document.documentElement.style.overflow = '';
     setTimeout(() => { SPLASH.hidden = true; }, 600);
   };
