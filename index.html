@@ -100,6 +100,7 @@ header.top .wrap{position:relative;z-index:1}
   .sp-date:empty{display:none}
   .sp-sub{position:relative;z-index:3;margin:0;font-size:clamp(17px,4.6vw,21px);font-weight:500;direction:ltr;opacity:.95;animation:spin .8s .4s ease-out both}
   .sp-tap{position:relative;z-index:3;margin:26px 0 0;font-size:14px;direction:ltr;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 18px;animation:spin .8s .6s ease-out both}
+  .sp-mute{position:absolute;z-index:4;top:max(14px,env(safe-area-inset-top));left:14px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
   .splash.out{opacity:0;visibility:hidden}
   .splash[hidden]{display:none}
   .splash:focus-visible{outline:4px solid #fff;outline-offset:-8px}
@@ -111,6 +112,8 @@ header.top .wrap{position:relative;z-index:1}
   <p class="sp-date" id="spDate"></p>
   <p class="sp-sub">Welcome to the updated schedule</p>
   <p class="sp-tap">Tap to continue</p>
+  <audio id="spAudio" src="intro.mp3" preload="auto"></audio>
+  <button type="button" class="sp-mute" id="spMute" aria-label="השתקת צליל הפתיחה">🔊</button>
 </div>
 <header class="top">
   <div class="wrap">
@@ -125,8 +128,8 @@ header.top .wrap{position:relative;z-index:1}
 
 <section class="wrap notes" id="notes"><div class="note info" role="note">
       <span class="ntag">הודעה</span><p>חנוכה שמח לכולם 💗</p>
-    </div><div class="note alert" role="note">
-      <span class="ntag">חשוב</span><p>קוד יומי 010280</p>
+    </div><div class="note info" role="note">
+      <span class="ntag">הודעה</span><p>קוד יומי 058892</p>
     </div></section>
 
 <section class="wrap who">
@@ -394,7 +397,7 @@ nav.tabs button[aria-current=true]::before{content:"";position:absolute;width:36
   <button type="button" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>עדכון</button>
 </nav>
 </main>
-<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"10:00","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"יואב","t":"","x":""},{"n":"ספיר","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה","יואב"],"sample":false,"updated":"08/12/2026 09:38","notes":[{"id":"mxedziem","text":"חנוכה שמח לכולם 💗","kind":"info","until":"2026-12-12"},{"id":"mxee0d4b","text":"קוד יומי 010280","kind":"alert","until":""}],"logUrl":"https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"}</script>
+<script type="application/json" id="data">{"week":"2026-12-06","season":"חורף","days":[{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"ניר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ספיר","t":"","x":""},"w":[{"n":"יואב","t":"","x":""}]},"e":{"lead":{"n":"ניר","t":"","x":""},"w":[{"n":"תומר","t":"","x":""}]}},{"m":{"lead":{"n":"ניר","t":"10:00","x":""},"w":[{"n":"תומר","t":"","x":""},{"n":"יואב","t":"","x":""},{"n":"ספיר","t":"","x":""}]},"e":{"lead":{"n":"","t":"","x":""},"w":[]}}],"staff":["ספיר","תומר","ניר","יואב","נועה"],"leads":["ספיר","תומר","ניר","נועה","יואב"],"sample":false,"updated":"09/12/2026 09:54","notes":[{"id":"mxedziem","text":"חנוכה שמח לכולם 💗","kind":"info","until":"2026-12-12"},{"id":"mxfu1v69","text":"קוד יומי 058892","kind":"info","until":"2026-12-09"}],"logUrl":"https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"}</script>
 <script id="app">
 {
 document.documentElement.classList.add('js');
@@ -407,8 +410,27 @@ if (SPLASH) {
   const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   document.getElementById('spDate').textContent = `יום ${HE_DAYS[now0.getDay()]} ${now0.getDate()} ב${HE_MONTHS[now0.getMonth()]} ${now0.getFullYear()}`;
   document.documentElement.style.overflow = 'hidden';
+  const au = document.getElementById('spAudio'), mute = document.getElementById('spMute');
+  let muted = false, played = false;
+  try { muted = localStorage.getItem('ms-mute') === '1'; } catch (e) {}
+  const showMute = () => { mute.textContent = muted ? '🔇' : '🔊'; mute.setAttribute('aria-label', muted ? 'הפעלת צליל הפתיחה' : 'השתקת צליל הפתיחה'); };
+  const playIntro = () => {
+    if (muted || played || !au) return Promise.resolve();
+    return au.play().then(() => { played = true; }).catch(() => {});
+  };
+  if (mute) {
+    showMute();
+    mute.addEventListener('click', e => {
+      e.stopPropagation();
+      muted = !muted; try { localStorage.setItem('ms-mute', muted ? '1' : '0'); } catch (err) {}
+      showMute();
+      if (muted && au) { au.pause(); au.currentTime = 0; } else { played = false; playIntro(); }
+    });
+  }
+  playIntro();                                  // allowed on some devices; otherwise plays on the first tap
   const enter = () => {
     if (SPLASH.classList.contains('out')) return;
+    playIntro();
     SPLASH.classList.add('out'); document.documentElement.style.overflow = '';
     setTimeout(() => { SPLASH.hidden = true; }, 600);
   };
