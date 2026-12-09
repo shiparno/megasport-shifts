@@ -202,13 +202,19 @@
   "יואב"
  ],
  "sample": false,
- "updated": "09/12/2026 00:06",
+ "updated": "09/12/2026 09:54",
  "notes": [
   {
    "id": "mxedziem",
    "text": "חנוכה שמח לכולם 💗",
    "kind": "info",
    "until": "2026-12-12"
+  },
+  {
+   "id": "mxfu1v69",
+   "text": "קוד יומי 058892",
+   "kind": "info",
+   "until": "2026-12-09"
   }
  ],
  "logUrl": "https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"
