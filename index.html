@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="מגה ספורט">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;family=Montserrat:wght@500;700&amp;display=swap" rel="stylesheet">
 <style id="st">
 /* VOICE: locker-room notice board – direct, energetic, readable at a glance
    IDEA: the weekly shift board pinned by the gym front desk
@@ -102,7 +102,6 @@ header.top .wrap{position:relative;z-index:1}
   .sp-tap{position:relative;z-index:3;margin:26px 0 0;font-size:14px;direction:ltr;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 18px;animation:spin .8s .6s ease-out both}
   .splash.out{opacity:0;visibility:hidden}
   .splash[hidden]{display:none}
-  .sndmsg{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:#0b322f;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center}
   .splash:focus-visible{outline:4px solid #fff;outline-offset:-8px}
   html:not(.js) .splash{display:none}
   @media (prefers-reduced-motion:reduce){.splash,.splash::before,.splash::after{animation:none}}
@@ -408,35 +407,8 @@ if (SPLASH) {
   const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   document.getElementById('spDate').textContent = `יום ${HE_DAYS[now0.getDay()]} ${now0.getDate()} ב${HE_MONTHS[now0.getMonth()]} ${now0.getFullYear()}`;
   document.documentElement.style.overflow = 'hidden';
-  /* intro sound: started from the tap itself (phones only allow sound after a touch) */
-  let introBuf = null;
-  const soundDebug = /sound|manager/.test(location.hash) || (() => { try { return !!localStorage.getItem('ms-gh-token'); } catch (e) { return false; } })();
-  const report = msg => {
-    if (!soundDebug) return;
-    const t = document.createElement('div'); t.className = 'sndmsg'; t.textContent = 'צליל הפתיחה: ' + msg;
-    document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
-  };
-  const playHtml = why => {
-    try {
-      const a = new Audio('intro.mp3'); a.volume = 1;
-      a.play().then(() => report('מתנגן ✓' + (why ? ' (גיבוי)' : ''))).catch(e => report('נחסם – ' + (e && e.name || e)));
-    } catch (e) { report('שגיאה – ' + e); }
-  };
-  const playIntro = () => {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return playHtml();
-    let ctx;
-    try { ctx = new AC(); if (ctx.resume) ctx.resume(); } catch (e) { return playHtml(e); }
-    const start = buf => ctx.decodeAudioData(buf.slice(0), ab => {
-      const src = ctx.createBufferSource(); src.buffer = ab; src.connect(ctx.destination); src.start(0);
-      report('מתנגן ✓ (' + ctx.state + ')');
-    }, () => playHtml('decode'));
-    if (introBuf) start(introBuf);
-    else fetch('intro.mp3').then(r => r.arrayBuffer()).then(start).catch(() => playHtml('fetch'));
-  };
   const enter = () => {
     if (SPLASH.classList.contains('out')) return;
-    playIntro();
     SPLASH.classList.add('out'); document.documentElement.style.overflow = '';
     setTimeout(() => { SPLASH.hidden = true; }, 600);
   };
