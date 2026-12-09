@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="מגה ספורט">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;family=Montserrat:wght@500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
 <style id="st">
 /* VOICE: locker-room notice board – direct, energetic, readable at a glance
    IDEA: the weekly shift board pinned by the gym front desk
@@ -410,7 +410,6 @@ if (SPLASH) {
   document.documentElement.style.overflow = 'hidden';
   /* intro sound: started from the tap itself (phones only allow sound after a touch) */
   let introBuf = null;
-  try { fetch('intro.mp3', {cache: 'force-cache'}).then(r => r.ok ? r.arrayBuffer() : null).then(b => { introBuf = b; }).catch(() => {}); } catch (e) {}
   const soundDebug = /sound|manager/.test(location.hash) || (() => { try { return !!localStorage.getItem('ms-gh-token'); } catch (e) { return false; } })();
   const report = msg => {
     if (!soundDebug) return;
