@@ -190,7 +190,14 @@
   "יואב"
  ],
  "sample": false,
- "updated": "12/12/2026 18:43",
- "notes": [],
+ "updated": "12/12/2026 18:47",
+ "notes": [
+  {
+   "id": "mxkndui1",
+   "text": "שבוע טוב לכולם 🎯🤑💃",
+   "kind": "info",
+   "until": "2026-12-13"
+  }
+ ],
  "logUrl": "https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"
 }
