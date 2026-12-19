@@ -63,7 +63,13 @@
      "t": "",
      "x": ""
     },
-    "w": []
+    "w": [
+     {
+      "n": "תומר",
+      "t": "",
+      "x": ""
+     }
+    ]
    },
    "e": {
     "lead": {
@@ -143,7 +149,7 @@
     },
     "w": [
      {
-      "n": "יואב",
+      "n": "תומר",
       "t": "",
       "x": ""
      },
@@ -153,7 +159,7 @@
       "x": ""
      },
      {
-      "n": "תומר",
+      "n": "ספיר",
       "t": "",
       "x": ""
      }
@@ -184,19 +190,13 @@
   "יואב"
  ],
  "sample": false,
- "updated": "16/12/2026 19:19",
+ "updated": "19/12/2026 17:50",
  "notes": [
   {
    "id": "mxkngbdk",
    "text": "שבוע טוב לכולם 🎯",
    "kind": "info",
    "until": "2026-12-13"
-  },
-  {
-   "id": "mxpus9ss",
-   "text": "קוד יומי 151561",
-   "kind": "info",
-   "until": "2026-12-16"
   }
  ],
  "logUrl": "https://script.google.com/macros/s/AKfycbwMs3G8IFZEpJXsBuo8_11FG8qgMdKyXm6gRaVPzrKHMz60n4KPaStoNOYQwazpCCJq/exec"
